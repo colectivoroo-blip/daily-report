@@ -1,7 +1,6 @@
 {
   "name": "COLECTIVO 데일리 리포트",
   "short_name": "데일리 리포트",
-  "start_url": "./?src=app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#111111",
