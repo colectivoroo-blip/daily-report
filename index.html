@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데일리 리포트</title>
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="데일리 리포트">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+  .logo{font-size:26px;letter-spacing:.18em;font-weight:600;margin-bottom:10px}
+  .sub{font-size:14px;color:#aaa;margin-bottom:36px}
+  a.open,button{display:block;width:100%;max-width:320px;height:52px;line-height:52px;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;border:0;cursor:pointer;margin:0 auto 12px}
+  a.open{background:#fff;color:#111}
+  button{background:transparent;color:#fff;border:1px solid #444}
+  .hint{font-size:13px;color:#999;line-height:1.6;max-width:320px;margin:18px auto 0}
+  .hint b{color:#fff}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+  <div class="logo">COLECTIVO</div>
+  <div class="sub">데일리 리포트</div>
+  <a class="open" id="open" href="#">리포트 열기</a>
+  <button id="install" hidden>앱으로 설치하기</button>
+  <p class="hint" id="hint" hidden>오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르면<br>COLECTIVO 아이콘으로 설치됩니다.</p>
+  <p class="hint" id="ioshint" hidden><b>공유 ⬆︎</b> → <b>홈 화면에 추가</b>를 누르면<br>COLECTIVO 아이콘으로 설치됩니다.</p>
+<script>
+  const APP = 'https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_PzgMayCYgQ6TU6QLNT1IjNbtPgxTYgKhmkF7gdhBA/exec';
+  document.getElementById('open').href = APP;
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) {
+    location.replace(APP);
+  } else {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    if (ios) document.getElementById('ioshint').hidden = false;
+    else document.getElementById('hint').hidden = false;
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e;
+      document.getElementById('install').hidden = false;
+    });
+    document.getElementById('install').onclick = async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+      document.getElementById('install').hidden = true;
+    };
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('install').hidden = true;
+      document.getElementById('hint').textContent = '설치 완료! 이제 홈 화면의 COLECTIVO 아이콘으로 여시면 됩니다.';
+    });
+  }
+</script>
+</body>
+</html>
