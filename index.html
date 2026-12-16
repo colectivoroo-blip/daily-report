@@ -28,7 +28,6 @@
   <div class="logo">COLECTIVO</div>
   <div class="sub">데일리 리포트</div>
   <a class="open" id="open" href="#">리포트 열기</a>
-  <p class="hint" id="nokey" hidden>전달받은 개인 링크로 들어와 주세요.</p>
   <button id="install" hidden>앱으로 설치하기</button>
   <p class="hint" id="hint" hidden>오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르면<br>COLECTIVO 아이콘으로 설치됩니다.</p>
   <p class="hint" id="ioshint" hidden><b>공유 ⬆︎</b> → <b>홈 화면에 추가</b>를 누르면<br>COLECTIVO 아이콘으로 설치됩니다.</p>
@@ -36,15 +35,11 @@
   const BASE = 'https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_PzgMayCYgQ6TU6QLNT1IjNbtPgxTYgKhmkF7gdhBA/exec';
   let k = new URLSearchParams(location.search).get('k') || '';
   try { if (k) localStorage.setItem('k', k); else k = localStorage.getItem('k') || ''; } catch (e) {}
-  const APP = BASE + '?k=' + encodeURIComponent(k);
+  const APP = BASE;
   document.getElementById('open').href = APP;
-  if (!k) {
-    document.getElementById('open').hidden = true;
-    document.getElementById('nokey').hidden = false;
-  }
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (standalone && k) {
+  if (standalone) {
     location.replace(APP);
   } else {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
