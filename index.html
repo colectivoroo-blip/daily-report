@@ -35,7 +35,7 @@
   const BASE = 'https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_PzgMayCYgQ6TU6QLNT1IjNbtPgxTYgKhmkF7gdhBA/exec';
   let k = new URLSearchParams(location.search).get('k') || '';
   try { if (k) localStorage.setItem('k', k); else k = localStorage.getItem('k') || ''; } catch (e) {}
-  const APP = BASE;
+  const APP = 'app/';
   document.getElementById('open').href = APP;
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
