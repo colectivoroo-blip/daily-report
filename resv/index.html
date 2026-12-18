@@ -42,12 +42,15 @@
   .r .tm{flex:0 0 48px;font-weight:800;font-size:14px;padding-top:1px}
   .r .tm.na{color:#b5a99c;font-size:12px;font-weight:600}
   .r .m{flex:1;min-width:0}
-  .r .who{font-size:15px;font-weight:800}
+  .r .it{font-size:17px;font-weight:800;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+  .r .it .sz{display:inline-block;font-size:11px;font-weight:700;border:1.5px solid #111;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:3px;letter-spacing:0}
+  .r .who{font-size:13.5px;font-weight:700;margin-top:4px;color:#333}
   .r .who span{font-size:13px;font-weight:600;color:var(--sub);margin-left:6px}
-  .r .it{font-size:13px;margin-top:3px}
   .r .meta{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.5}
   .r .note{font-size:12.5px;margin-top:6px;background:#FBF3EA;border-radius:8px;padding:6px 9px;line-height:1.5}
-  .r .q{flex:0 0 auto;font-size:18px;font-weight:800;padding-top:1px}
+  .r .q{flex:0 0 auto;min-width:54px;text-align:center;font-size:22px;font-weight:800;line-height:1;background:var(--y);border-radius:12px;padding:9px 8px 8px}
+  .r .q small{display:block;font-size:10.5px;font-weight:700;margin-top:3px}
+  .r.cxl .q{background:#eee}
   .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle;background:#eee;color:#555}
   .tag.cx{background:var(--p);color:#fff}
   .tag.ok{background:var(--g);color:#fff}
@@ -99,11 +102,12 @@ function openStore(code,push){
       let tag=''; if(cx) tag='<span class="tag cx">취소</span>'; else if(r.status&&r.status!=='예약') tag='<span class="tag ok">'+esc(r.status)+'</span>';
       const meta=[r.route,r.pay?('결제 '+r.pay):''].filter(Boolean).join(' · ');
       h+='<div class="r'+(cx?' cxl':'')+'"><div class="tm'+(r.time?'':' na')+'">'+(r.time?esc(r.time):'시간<br>미정')+'</div><div class="m">';
-      h+='<div class="who">'+esc(r.name||'이름 없음')+(r.tel?'<span>뒷자리 '+esc(r.tel)+'</span>':'')+tag+'</div>';
-      h+='<div class="it">'+esc(r.item)+'</div>';
+      const mm=String(r.item||'').match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      h+='<div class="it">'+(mm?esc(mm[1])+'<span class="sz">'+esc(mm[2])+'</span>':esc(r.item))+tag+'</div>';
+      h+='<div class="who">'+esc(r.name||'이름 없음')+(r.tel?'<span>뒷자리 '+esc(r.tel)+'</span>':'')+'</div>';
       if(meta) h+='<div class="meta">'+esc(meta)+'</div>';
       if(r.note) h+='<div class="note">'+esc(r.note)+'</div>';
-      h+='</div><div class="q">×'+r.qty+'</div></div>';
+      h+='</div><div class="q">'+r.qty+'<small>개</small></div></div>';
     });
     h+='</div></div>';
   });
