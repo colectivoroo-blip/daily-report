@@ -147,6 +147,7 @@
 .pl .pd{width:62px;font-weight:700;font-size:13px}.pl .pm{flex:1;min-width:0}.pl .pt{font-size:13px;font-weight:600}.pl .ps{font-size:11px;color:#777;margin-top:2px}
 .pl .pr{text-align:right;font-weight:800;font-size:16px;min-width:52px}.pl .pr small{display:block;font-size:10px;font-weight:600;color:#888}.pl .pr.bad{color:var(--p)}.pl .pr.good{color:var(--g)}
 .pl .pd small{display:block;font-size:10px;font-weight:600;color:#888}.pl .pt .pk{font-size:11px;font-weight:600;color:#888}
+.tsbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px}.tsbar b{color:#000;font-weight:800}
 </style>
 </head>
 <body>
@@ -190,6 +191,7 @@ function openPage(kind){
     h+='</div>';
   }else if(kind==='cake'){
     const C=d.cake;
+    h+=tsbar(C.synced,LOADED_AT);
     const PL=C.plan;
     if(PL){
       const ex=PL.filter(x=>x.extra>0), mv=PL.filter(x=>x.move>0);
@@ -243,7 +245,14 @@ function spark(vals){
   return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#15A6DB" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+dots+'</svg>';
 }
 let STATE=null;
+let LOADED_AT=new Date();
+function tsbar(synced,at){
+  const W=['일','월','화','수','목','금','토'], n=at||new Date(), p=x=>('0'+x).slice(-2);
+  let a='-'; if(synced){ const d=new Date(synced.replace(' ','T')+':00'); a=(d.getMonth()+1)+'/'+d.getDate()+' ('+W[d.getDay()]+') '+synced.slice(11,16); }
+  return '<div class="tsbar"><span>예약 반영 <b>'+a+'</b> · 매시간 정각 확인</span><span>화면 새로고침 <b>'+p(n.getHours())+':'+p(n.getMinutes())+'</b></span></div>';
+}
 function render(d){
+  LOADED_AT=new Date();
   STATE=d;
   if(d.empty){document.getElementById('app').innerHTML='<div class="loading">아직 리포트가 없습니다.</div>';return;}
   document.getElementById('dlabel').textContent=dlabel(d.date);
@@ -350,6 +359,7 @@ function loadCake(){
   document.querySelector('.datebar').style.display='none';
   document.getElementById('app').innerHTML='<div class="loading">불러오는 중…</div>';
   api({action:'cake'}).then(r=>{
+    LOADED_AT=new Date();
     if(!r||!r.cake){document.getElementById('app').innerHTML='<div class="loading">표시할 예약이 없습니다.</div>';return;}
     STATE={cake:r.cake}; openPage('cake');
     const pg=document.getElementById('subpage'); if(pg){ const b=pg.querySelector('.back'); if(b) b.remove();
