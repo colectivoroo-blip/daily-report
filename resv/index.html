@@ -80,6 +80,12 @@
   .fbtns button:disabled{opacity:.5}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;font-size:14px;font-weight:700;padding:12px 18px;border-radius:12px;z-index:70}
 .tsbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px}.tsbar b{color:#000;font-weight:800}
+.chg{margin-top:8px;height:30px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:#444;font-family:inherit;cursor:pointer}
+.chg:active{background:#f2f2f2}
+.seg{display:flex;gap:0;border:1.5px solid #111;border-radius:12px;overflow:hidden;margin:4px 0 12px}
+.seg button{flex:1;height:42px;border:0;background:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+.seg button.on{background:#111;color:#fff}
+.orig{background:#f6f6f6;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;margin-bottom:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -136,6 +142,7 @@ function openStore(code,push){
       h+='<div class="who">'+esc(r.name||'이름 없음')+(r.tel?'<span>뒷자리 '+esc(r.tel)+'</span>':'')+'</div>';
       if(meta) h+='<div class="meta">'+esc(meta)+'</div>';
       if(r.note) h+='<div class="note">'+esc(r.note)+'</div>';
+      if(!cx&&!r.past&&r.status!=='수령완료') h+='<button class="chg" onclick="openChange('+r.id+')">변경·취소 요청</button>';
       h+='</div><div class="q'+(r.qty>1&&!cx?' many':'')+'">'+r.qty+'개</div></div>';
     });
     h+='</div></div>';
@@ -153,7 +160,7 @@ function openForm(){
   let w=''; try{w=localStorage.getItem('resv_writer')||'';}catch(e){}
   const today=D.today;
   const el=document.createElement('div'); el.className='modal'; el.id='fm';
-  el.innerHTML='<div class="sheet"><h3>새 예약 등록 · '+CUR+'</h3><div class="sd">'+esc(st.name)+' · 저장하면 예약 명단과 EPA 생산·이관에 바로 반영됩니다. 등록 후 수정·취소는 본사(Roo)에 요청해 주세요.</div>'+
+  el.innerHTML='<div class="sheet"><h3>새 예약 등록 · '+CUR+'</h3><div class="sd">'+esc(st.name)+' · 저장하면 예약 명단과 EPA 생산·이관에 바로 반영됩니다. 등록 후 바꿀 일이 생기면 예약 아래 [변경·취소 요청]을 눌러 주세요.</div>'+
   '<div class="row2"><div class="fld"><label>픽업일 <b>*</b></label><input id="f_date" type="date" min="'+today+'" max="2026-12-31" value="'+today+'"></div>'+
   '<div class="fld"><label>픽업 시간</label><input id="f_time" type="time" step="600"></div></div>'+
   '<div class="fld"><label>케이크 <b>*</b></label><select id="f_item">'+ITEMS.map(i=>'<option>'+esc(i)+'</option>').join('')+'<option value="__etc">기타 (직접 입력)</option></select><input id="f_item2" placeholder="케이크 이름" style="display:none;margin-top:6px"></div>'+
@@ -189,6 +196,60 @@ function saveForm(){
       if(r&&r.ok){ closeForm(); toast('예약을 등록했습니다'); load(false); return; }
       go.disabled=false; go.textContent='저장'; err((r&&(r.message||r.error))||'저장하지 못했습니다. 다시 시도해 주세요.');
     }).catch(()=>{ go.disabled=false; go.textContent='저장'; err('저장하지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
+}
+let CH=null;
+function openChange(id){
+  const r=D.rows.find(x=>x.id===id); if(!r) return;
+  CH=r;
+  let w=''; try{w=localStorage.getItem('resv_writer')||'';}catch(e){}
+  const known=ITEMS.indexOf(r.item)>=0;
+  const el=document.createElement('div'); el.className='modal'; el.id='fm';
+  el.innerHTML='<div class="sheet"><h3>변경·취소 요청 · '+CUR+'</h3><div class="sd">요청하면 본사 권한으로 예약 명단과 EPA 생산·이관에 바로 반영되고, 요청 기록이 따로 남습니다.</div>'+
+  '<div class="orig"><b>'+esc(r.label)+' '+esc(r.time||'시간 미정')+'</b> · '+esc(r.name)+(r.tel?' (뒷자리 '+esc(r.tel)+')':'')+'<br>'+esc(r.item)+' · '+r.qty+'개</div>'+
+  '<div class="seg"><button type="button" class="on" data-t="edit">내용 변경</button><button type="button" data-t="cancel">예약 취소</button></div>'+
+  '<div id="c_edit">'+
+  '<div class="row2"><div class="fld"><label>픽업일</label><input id="c_date" type="date" min="'+D.today+'" max="2026-12-31" value="'+esc(r.date)+'"></div>'+
+  '<div class="fld"><label>픽업 시간</label><input id="c_time" type="time" step="600" value="'+esc(/^\d\d:\d\d$/.test(r.time)?r.time:'')+'"></div></div>'+
+  '<div class="fld"><label>케이크</label><select id="c_item">'+(known?'':'<option selected>'+esc(r.item)+'</option>')+ITEMS.map(i=>'<option'+(i===r.item?' selected':'')+'>'+esc(i)+'</option>').join('')+'<option value="__etc">기타 (직접 입력)</option></select><input id="c_item2" placeholder="케이크 이름" style="display:none;margin-top:6px"></div>'+
+  '<div class="row2"><div class="fld"><label>수량</label><input id="c_qty" type="number" inputmode="numeric" min="1" max="50" value="'+r.qty+'"></div>'+
+  '<div class="fld"><label>결제</label>'+chips('c_pay',['O','X'],'')+'</div></div>'+
+  '<div class="fld"><label>연락처 (바꿀 때만)</label><input id="c_tel" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></div>'+
+  '<div class="fld"><label>추가 메모</label><textarea id="c_note" placeholder="예: 초 3개 추가"></textarea></div></div>'+
+  '<div class="fld"><label id="c_rl">사유</label><input id="c_reason" placeholder="예: 고객 요청으로 날짜 변경"></div>'+
+  '<div class="fld"><label>요청자 (콜네임) <b>*</b></label><input id="c_writer" value="'+esc(w)+'" placeholder="예: Jini"></div>'+
+  '<div class="ferr" id="f_err"></div><div class="fbtns"><button class="ghost" type="button" onclick="closeForm()">닫기</button><button class="go" id="f_go" type="button" onclick="saveChange()">변경 요청</button></div></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{ if(e.target===el) closeForm(); });
+  el.querySelectorAll('.chips2').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const was=b.classList.contains('on'); c.querySelectorAll('button').forEach(x=>x.classList.remove('on')); if(!was) b.classList.add('on');}));
+  document.getElementById('c_item').onchange=e=>{document.getElementById('c_item2').style.display=e.target.value==='__etc'?'block':'none';};
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+    el.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));
+    const c=b.dataset.t==='cancel';
+    document.getElementById('c_edit').style.display=c?'none':'block';
+    document.getElementById('c_rl').innerHTML=c?'취소 사유 <b>*</b>':'사유';
+    document.getElementById('c_reason').placeholder=c?'예: 고객 일정 변경으로 취소':'예: 고객 요청으로 날짜 변경';
+    const go=document.getElementById('f_go'); go.textContent=c?'취소 요청':'변경 요청'; go.style.background=c?'#e0565b':'';
+  });
+}
+function saveChange(){
+  const r=CH; if(!r) return;
+  const v=id=>document.getElementById(id).value.trim();
+  const type=document.querySelector('.seg button.on').dataset.t;
+  let item=v('c_item'); if(item==='__etc') item=v('c_item2');
+  const body={action:'change',type:type,store:CUR,id:r.id,k:r.k,reason:v('c_reason'),writer:v('c_writer')};
+  if(type==='edit') Object.assign(body,{date:v('c_date'),time:v('c_time'),item:item,qty:Number(v('c_qty')),pay:chipVal('c_pay'),tel:v('c_tel'),note:v('c_note')});
+  const err=t=>{document.getElementById('f_err').textContent=t;};
+  if(type==='cancel'&&!body.reason) return err('취소 사유를 넣어 주세요.');
+  if(type==='edit'&&!body.item) return err('케이크를 골라 주세요.');
+  if(!body.writer) return err('요청자 이름을 넣어 주세요.');
+  if(type==='cancel'&&!confirm(r.name+' 님 '+r.label+' 예약을 취소할까요?')) return;
+  try{localStorage.setItem('resv_writer',body.writer);}catch(e){}
+  const go=document.getElementById('f_go'), lb=go.textContent; go.disabled=true; go.textContent='처리 중…'; err('');
+  fetch(EXEC,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(x=>x.json()).then(x=>{
+      if(x&&x.ok){ closeForm(); toast(type==='cancel'?'예약을 취소했습니다':'예약을 변경했습니다'); load(false); return; }
+      go.disabled=false; go.textContent=lb; err((x&&(x.message||x.error))||'처리하지 못했습니다. 다시 시도해 주세요.');
+    }).catch(()=>{ go.disabled=false; go.textContent=lb; err('처리하지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
 }
 function goHome(){ try{ history.pushState({},'',location.pathname); }catch(e){} home(); window.scrollTo(0,0); }
 window.addEventListener('popstate',()=>{ const s=new URLSearchParams(location.search).get('s'); if(s&&D) openStore(s,false); else if(D) home(); });
