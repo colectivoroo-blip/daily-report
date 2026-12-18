@@ -79,6 +79,7 @@
   .fbtns .go{background:#111;color:#fff}
   .fbtns button:disabled{opacity:.5}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;font-size:14px;font-weight:700;padding:12px 18px;border-radius:12px;z-index:70}
+.tsbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px}.tsbar b{color:#000;font-weight:800}
 </style>
 </head>
 <body>
@@ -92,9 +93,14 @@ const EXEC='https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_
 let D=null, CUR=null, PAST=false;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const live=r=>r.status!=='취소';
+function tsbar(synced){
+  const W=['일','월','화','수','목','금','토'], n=new Date(), p=x=>('0'+x).slice(-2);
+  let a='-'; if(synced){ const d=new Date(synced.replace(' ','T')+':00'); a=(d.getMonth()+1)+'/'+d.getDate()+' ('+W[d.getDay()]+') '+synced.slice(11,16); }
+  return '<div class="tsbar"><span>예약 반영 <b>'+a+'</b> · 매시간 정각 확인</span><span>화면 새로고침 <b>'+p(n.getHours())+':'+p(n.getMinutes())+'</b></span></div>';
+}
 function home(){
   CUR=null;
-  let h='<div class="desc">지점을 누르면 픽업일별 예약이 나옵니다. 고객 이름 가운데와 연락처 앞자리는 가려져 있으니, 픽업하실 때 연락처 뒷자리 4자리로 확인해 주세요.</div><div class="stores">';
+  let h=tsbar(D.synced)+'<div class="desc">지점을 누르면 픽업일별 예약이 나옵니다. 고객 이름 가운데와 연락처 앞자리는 가려져 있으니, 픽업하실 때 연락처 뒷자리 4자리로 확인해 주세요.</div><div class="stores">';
   D.stores.forEach(s=>{
     const up=D.rows.filter(r=>r.store===s.code&&!r.past&&live(r));
     const q=up.reduce((a,r)=>a+r.qty,0);
@@ -111,7 +117,7 @@ function openStore(code,push){
   const all=D.rows.filter(r=>r.store===code);
   const rows=all.filter(r=>PAST||!r.past);
   const up=all.filter(r=>!r.past&&live(r));
-  let h='<button class="back" onclick="goHome()">‹ 지점 선택</button>';
+  let h='<button class="back" onclick="goHome()">‹ 지점 선택</button>'+tsbar(D.synced);
   h+='<div class="top"><h2>'+code+'<small>'+esc(st.name)+'</small></h2><label class="tog"><input type="checkbox" '+(PAST?'checked':'')+' onchange="PAST=this.checked;openStore(CUR,false)"> 지난 예약 포함</label></div>';
   h+='<div class="sum"><div><div class="l">앞으로 예약</div><div class="n">'+up.length+'건</div></div><div><div class="l">케이크 수량</div><div class="n">'+up.reduce((a,r)=>a+r.qty,0)+'개</div></div></div>';
   h+='<button class="addbtn" onclick="openForm()">＋ 새 예약 등록</button>';
