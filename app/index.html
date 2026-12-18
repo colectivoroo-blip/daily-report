@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>데일리 리포트 · COLECTIVO</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="데일리 리포트">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ink:#000; --sub:#6b6259; --line:#e3d5c4; --bg:#EFDFCE; --card:#fff;
+    --y:#F3C946; --p:#DB748D; --g:#34A88E; --b:#15A6DB; --cream:#EFDFCE;
+    --up:#111; --down:#111;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  .brand{font-size:12px;letter-spacing:.18em;font-weight:700;color:var(--sub)}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+  .datebar{display:flex;align-items:center;gap:6px}
+  .datebar button{border:1px solid var(--line);background:#fff;border-radius:999px;width:32px;height:32px;font-size:15px;cursor:pointer;color:var(--ink)}
+  .datebar button:disabled{opacity:.3;cursor:default}
+  .datebar .d{font-weight:700;font-size:15px;min-width:118px;text-align:center}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .hero{background:#000;color:#fff;border:none;padding:22px 20px}
+  .hero .lbl{font-size:12px;color:#aaa;font-weight:600}
+  .hero .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+  .hero .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid #333}
+  .hero .mid{font-size:20px;font-weight:700}
+  .hero .neg{color:var(--p)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-size:12px;font-weight:600;border:1px solid #444;border-radius:999px;padding:5px 10px;color:#ddd}
+  .hero .cmt{font-size:13px;color:#ccc;margin-top:12px;line-height:1.5}
+  .sec{margin:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between}
+  .sec h2{font-size:16px;font-weight:800}
+  .sec span{font-size:12px;color:var(--sub)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  .store .top{display:flex;justify-content:space-between;align-items:center}
+  .store .nm{font-weight:800;font-size:15px}
+  .store .code{font-size:11px;color:var(--sub);font-weight:600;margin-left:6px}
+  .badge{font-size:11px;font-weight:700;border-radius:999px;padding:4px 9px;border:1px solid var(--ink)}
+  .badge.up{background:var(--g);color:#fff;border-color:var(--g)}
+  .badge.down{background:var(--p);color:#fff;border-color:var(--p)}
+  .badge.flat{background:var(--y);color:#000;border-color:var(--y)}
+  .store .amt{font-size:22px;font-weight:800;margin:10px 0 2px;letter-spacing:-.01em}
+  .store .pf{font-size:12px;color:var(--sub)}
+  .store .pf b{color:var(--ink)}
+  .store .pf b.neg{color:var(--p)}
+  .cmp{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--sub)}
+  .cmp b{color:var(--ink);font-weight:700}
+  .store .cmt{font-size:12.5px;line-height:1.5;margin-top:10px;color:#333}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--cream);margin-left:6px;vertical-align:middle}
+  .spark{margin-top:10px;width:100%;height:34px}
+  .notes .grp{padding:12px 0;border-top:1px solid var(--line)}
+  .notes .grp:first-child{border-top:none;padding-top:0}
+  .notes .gname{font-weight:800;font-size:14px;margin-bottom:6px}
+  .notes li{list-style:none;font-size:13px;line-height:1.55;margin:4px 0;display:flex;gap:8px}
+  .notes .k{flex:0 0 auto;font-size:11px;font-weight:700;border:1px solid var(--cream);background:var(--cream);border-radius:6px;padding:1px 6px;height:fit-content;margin-top:2px;color:#000}
+  .foot{margin-top:28px;font-size:11px;color:var(--sub);line-height:1.6}
+  .loading{padding:80px 0;text-align:center;color:var(--sub)}
+  .a2h{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .a2h .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:24px 22px 28px}
+  .a2h h3{font-size:18px;font-weight:800;margin-bottom:6px}
+  .a2h p{font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.5}
+  .a2h ol{padding-left:0;margin:0 0 20px;counter-reset:s}
+  .a2h li{list-style:none;counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;margin:12px 0}
+  .a2h li:before{content:counter(s);flex:0 0 24px;height:24px;border-radius:50%;background:#111;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .a2h b{font-weight:800}
+  .a2h .ic{display:inline-block;border:1px solid #ccc;border-radius:6px;padding:0 6px;font-weight:700}
+  .a2h .btns{display:flex;gap:8px}
+  .a2h button{flex:1;height:46px;border-radius:12px;font-size:15px;font-weight:700;border:1px solid #111;background:#111;color:#fff;cursor:pointer}
+  .a2h button.ghost{background:#fff;color:#111;border-color:#ddd}
+  .helpbtn{border:none;background:none;color:var(--sub);font-size:11px;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+  .staff{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--sub)}
+  .staff b{color:var(--ink)}
+  .staff .jd{font-weight:700;color:var(--g);border:1px solid var(--g);border-radius:6px;padding:1px 7px}
+  .staff .jd.warn{background:var(--p);color:#fff;border-color:var(--p)}
+  .staff .jd.over{background:var(--y);color:#000;border-color:var(--y)}
+  .mtd{margin-top:14px;padding-top:14px;border-top:1px solid #333}
+  .mtd .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
+  .mtd .v{font-size:16px;font-weight:700}
+  .mtd .s{font-size:11px;color:#999;margin-top:6px;line-height:1.5}
+  .smtd{font-size:12px;color:var(--sub);margin-top:6px}
+  .smtd b{color:var(--ink)}
+  .smtd b.neg{color:var(--p)}
+  .navbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .navbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid #111;border-radius:14px;padding:14px 14px 14px 16px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;text-align:left;font-family:inherit;box-shadow:0 3px 0 #111;transition:transform .08s,box-shadow .08s}
+  .navbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
+  .navbtn small{display:block;font-size:11px;font-weight:600;color:rgba(0,0,0,.62);margin-top:3px}
+  .navbtns .navbtn:nth-child(1){background:var(--y)}
+  .navbtns .navbtn:nth-child(2){background:var(--p)}
+  .navbtn .ar{flex:0 0 28px;height:28px;border-radius:50%;background:#111;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;line-height:1}
+  .special{border:1.5px solid #111}
+  .special .eyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--sub)}
+  .special h3{font-size:17px;font-weight:800;margin:4px 0 10px}
+  .special .kv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:11.5px;color:var(--sub)}
+  .special .kv b{display:block;font-size:20px;color:var(--ink);font-weight:800}
+  .special .pk{font-size:13px;margin-top:12px;line-height:1.6}
+  .special .go{margin-top:14px;width:100%;height:44px;border-radius:12px;border:1px solid #111;background:#111;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .page{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .page .wrap{padding-top:14px}
+  .back{border:none;background:none;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;padding:8px 0;font-family:inherit}
+  .page h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+  .page .desc{font-size:12px;color:var(--sub);margin-bottom:16px;line-height:1.5}
+  .rk{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .rk:first-child{border-top:none}
+  .rk .no{flex:0 0 30px;height:30px;border-radius:50%;background:#111;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .rk .no.lo{background:#fff;color:#000;border:1px solid var(--line)}
+  .rk:nth-child(1) .no{background:var(--y);color:#000}
+  .rk .mid{flex:1}
+  .rk .nm{font-weight:800;font-size:15px}
+  .rk .sub{font-size:12px;color:var(--sub);margin-top:3px}
+  .rk .rt{text-align:right}
+  .rk .p{font-size:16px;font-weight:800}
+  .rk .p.neg{color:var(--p)}
+  .rk .d.u{color:var(--g)}
+  .rk .d.n{color:var(--p)}
+  .rk .d{font-size:12px;font-weight:700;margin-top:3px}
+  table.ck{width:100%;border-collapse:collapse;font-size:13px}
+  table.ck th{font-size:11px;color:var(--sub);font-weight:700;padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+  table.ck th:first-child,table.ck td:first-child{text-align:left}
+  table.ck td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+  table.ck tr.hot td{font-weight:800;background:rgba(243,201,70,.28)}
+  table.ck td.t{font-weight:800}
+  table.ck .z{color:#ccc}
+  .bars{display:flex;gap:6px;margin-bottom:14px}
+  .bars .b{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+  .bars .b .l{font-size:10.5px;color:var(--sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bars .b .n{font-size:20px;font-weight:800;margin-top:2px}
+  .login{max-width:420px;margin:40px auto;text-align:center;padding:28px 22px}
+  .login .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--sub)}
+  .login h3{font-size:20px;font-weight:800;margin:8px 0 6px}
+  .login p{font-size:13px;color:var(--sub);margin-bottom:18px}
+  .login input{width:100%;height:50px;border:1.5px solid #000;border-radius:12px;font-size:20px;text-align:center;letter-spacing:.3em;font-family:inherit;outline:none}
+  .login .err{min-height:20px;font-size:13px;color:var(--p);font-weight:700;margin:8px 0}
+  .login button{width:100%;height:50px;border-radius:12px;border:1.5px solid #000;background:var(--y);font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #000;font-family:inherit}
+.plan-sum .alert{color:var(--p);font-weight:700;font-size:13px;padding:3px 0}.plan-sum .ok{color:var(--g);font-weight:700;font-size:13px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.07)}.pl:last-child{border-bottom:0}
+.pl .pd{width:62px;font-weight:700;font-size:13px}.pl .pm{flex:1;min-width:0}.pl .pt{font-size:13px;font-weight:600}.pl .ps{font-size:11px;color:#777;margin-top:2px}
+.pl .pr{text-align:right;font-weight:800;font-size:16px;min-width:52px}.pl .pr small{display:block;font-size:10px;font-weight:600;color:#888}.pl .pr.bad{color:var(--p)}.pl .pr.good{color:var(--g)}
+.pl .pd small{display:block;font-size:10px;font-weight:600;color:#888}.pl .pt .pk{font-size:11px;font-weight:600;color:#888}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">COLECTIVO</div><h1>데일리 리포트</h1></div>
+    <div class="datebar">
+      <button id="prev" aria-label="이전 날짜">‹</button>
+      <div class="d" id="dlabel">-</div>
+      <button id="next" aria-label="다음 날짜">›</button>
+    </div>
+  </header>
+  <div id="app"><div class="loading">불러오는 중…</div></div>
+</div>
+<script>
+const KEY = '';
+const EXEC = 'https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_PzgMayCYgQ6TU6QLNT1IjNbtPgxTYgKhmkF7gdhBA/exec';
+function api(body){ return fetch(EXEC,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()).then(r=>{ if(r&&r.error) throw new Error(r.error); return r; }); }
+const VIEW = new URLSearchParams(location.search).get('view')==='cake' ? 'cake' : '';
+let TOK = ''; try { TOK = localStorage.getItem('rt') || ''; } catch (e) {}
+const W = n => n===null||n===undefined ? '-' : Math.round(n).toLocaleString('ko-KR');
+const man = n => n===null||n===undefined ? '-' : (Math.round(n/10000)).toLocaleString('ko-KR')+'만';
+const P = n => n===null||n===undefined ? '-' : (n>=0?'+':'')+(n*100).toFixed(1)+'%';
+const eok = n => n===null||n===undefined ? '-' : (Math.abs(n)>=1e8 ? (n/1e8).toFixed(2)+'억' : man(n));
+const sman = n => n===null||n===undefined ? '-' : (n>=0?'+':'−')+man(Math.abs(n));
+// 하위 화면 (매장 순위 / 케이크 예약) — 휴대폰 뒤로가기로 닫힘
+function openPage(kind){
+  const d=STATE; if(!d) return;
+  let h='<div class="wrap"><button class="back" onclick="closePage()">‹ 리포트로 돌아가기</button>';
+  if(kind==='rank'){
+    const r0=d.rank[0]||{};
+    h+='<h2>매장 순위</h2><div class="desc">최근 7일('+r0.p1Label+') 예상 이익 순 · 직전 7일('+r0.p0Label+') 대비 · 영업일 기준 임관리비 반영 추정치</div><div class="card">';
+    d.rank.forEach(r=>{
+      const up=r.dp>=0;
+      h+='<div class="rk"><div class="no'+(r.rank>3?' lo':'')+'">'+r.rank+'</div><div class="mid"><div class="nm">'+r.name+' <span class="code" style="font-size:11px;color:#6b6b6b">'+r.store+'</span></div><div class="sub">7일 매출 '+eok(r.g1)+' · 전주 대비 '+P(r.gChg)+'</div></div>';
+      h+='<div class="rt"><div class="p'+(r.p1<0?' neg':'')+'">'+man(r.p1)+'</div><div class="d '+(up?'u':'n')+'">'+(up?'▲ ':'▼ ')+sman(r.dp)+'</div></div></div>';
+    });
+    const S=k=>d.rank.reduce((a,r)=>a+(r[k]||0),0);
+    const tp1=S('p1'),tp0=S('p0'),tg1=S('g1'),tg0=S('g0');
+    h+='<div class="rk"><div class="no lo">·</div><div class="mid"><div class="nm">직영 6개점 합계</div><div class="sub">7일 매출 '+eok(tg1)+' · 전주 대비 '+P(tg0?tg1/tg0-1:null)+'</div></div><div class="rt"><div class="p">'+man(tp1)+'</div><div class="d '+(tp1>=tp0?'u':'n')+'">'+(tp1>=tp0?'▲ ':'▼ ')+sman(tp1-tp0)+'</div></div></div>';
+    h+='</div>';
+  }else if(kind==='cake'){
+    const C=d.cake;
+    const PL=C.plan;
+    if(PL){
+      const ex=PL.filter(x=>x.extra>0), mv=PL.filter(x=>x.move>0);
+      h+='<h2>EPA 딸기 폭설 생산·이관</h2><div class="desc">날짜 = EPA가 만들어 저녁에 보내는 날 · 이관수량은 다음날 픽업할 예약분 · 키친 없는 PCT·SSQ·GCR과 DTW 한도 초과분 · 잔여 생산 = EPA 최대 생산 − (EPA 예약 + 이관) · 매장 판매 가능 수량</div>';
+      h+='<div class="card plan-sum">';
+      if(ex.length){ ex.forEach(x=>{h+='<div class="alert">⚠ '+x.label+' EPA 생산 '+x.extra+'개 초과 → 전날까지 EPA에 추가 생산 요청</div>';}); }
+      else h+='<div class="ok">현재 예약 기준 EPA 추가 생산 필요 없음</div>';
+      h+='</div><div class="card">';
+      if(!mv.length) h+='<div class="sub">예정된 익일 예약분 이관 없음</div>';
+      PL.forEach(x=>{
+        if(!x.move&&!x.extra&&!x.own) return;
+        const parts=[]; if(x.pct)parts.push('PCT '+x.pct); if(x.ssq)parts.push('SSQ '+x.ssq); if(x.gcr)parts.push('GCR '+x.gcr); if(x.dtw)parts.push('DTW '+x.dtw);
+        const nx=new Date(new Date(x.date+'T12:00:00').getTime()+86400000), nd=nx.getFullYear()+'-'+('0'+(nx.getMonth()+1)).slice(-2)+'-'+('0'+nx.getDate()).slice(-2);
+        h+='<div class="pl"><div class="pd">'+x.label+'<small>익일 예약분</small></div><div class="pm"><div class="pt">'+(parts.length?'익일 예약분 이관수량 '+parts.join(' · ')+' <span class="pk">('+dlabel(nd)+' 픽업)</span>':'익일 예약분 이관 없음')+'</div>';
+        h+='<div class="ps">EPA 필요 '+x.need+' / 최대 '+x.max+' (자체 예약 '+x.own+(x.walk?' · 현장 '+x.walk:'')+(x.move?' · 익일 예약분 이관 '+x.move:'')+')'+(x.dtwLim!=null?' · DTW 다음날 예약 '+x.dtwRes+'/'+x.dtwLim:'')+'</div></div>';
+        h+='<div class="pr '+(x.extra?'bad':'good')+'">'+(x.extra?'+'+x.extra+'<small>추가 생산</small>':x.spare+'<small>잔여 생산</small>')+'</div></div>';
+      });
+      h+='</div>';
+    }
+    h+='<h2>연말 홀케이크 예약</h2><div class="desc">'+dlabel(C.from)+' 이후 픽업 기준 · 취소 제외 · 슬랙 지점별 예약 스레드 기준(매시간 갱신)</div>';
+    h+='<div class="bars"><div class="b"><div class="l">전체</div><div class="n">'+C.total+'</div></div>';
+    C.stores.forEach(s=>{h+='<div class="b"><div class="l">'+s.store+'</div><div class="n">'+(C.byStore[s.store]||0)+'</div></div>';});
+    h+='</div><div class="card"><table class="ck"><tr><th>픽업일</th>';
+    C.stores.forEach(s=>{h+='<th>'+s.store+'</th>';}); h+='<th>합계</th></tr>';
+    const peakSet=new Set(C.peaks.map(p=>p.date));
+    C.days.forEach(x=>{
+      h+='<tr'+(peakSet.has(x.date)?' class="hot"':'')+'><td>'+x.label+'</td>';
+      C.stores.forEach(s=>{const v=x.by[s.store]||0;h+='<td'+(v?'':' class="z"')+'>'+(v||'-')+'</td>';});
+      h+='<td class="t">'+x.total+'</td></tr>';
+    });
+    h+='</table></div>';
+  }
+  h+='</div>';
+  closePage(true);
+  const el=document.createElement('div'); el.className='page'; el.id='subpage'; el.innerHTML=h;
+  document.body.appendChild(el); document.body.style.overflow='hidden';
+  try{ history.pushState({sub:kind},''); }catch(e){}
+  el.scrollTop=0;
+}
+function closePage(silent){const el=document.getElementById('subpage'); if(el){el.remove(); document.body.style.overflow='';}}
+window.addEventListener('popstate',e=>{ if(!e.state||!e.state.sub) closePage(); });
+const DOW = ['일','월','화','수','목','금','토'];
+function dlabel(d){const t=new Date(d+'T12:00:00');return d.slice(5).replace('-','/')+' ('+DOW[t.getDay()]+')';}
+function badge(g){const c=g==='상승세'?'up':g==='하락세'?'down':'flat';const a=g==='상승세'?'▲ ':g==='하락세'?'▼ ':'– ';return '<span class="badge '+c+'">'+a+(g||'-')+'</span>';}
+function spark(vals){
+  const v=vals.map(x=>x===null?null:x); const nums=v.filter(x=>x!==null);
+  if(nums.length<2) return '';
+  const mx=Math.max(...nums), mn=Math.min(...nums), w=300, h=34, n=v.length;
+  let pts=[], dots='';
+  v.forEach((x,i)=>{ if(x===null) return; const X=i*(w/(n-1)); const Y=h-4-((x-mn)/((mx-mn)||1))*(h-8); pts.push(X.toFixed(1)+','+Y.toFixed(1)); if(i===n-1) dots='<circle cx="'+X+'" cy="'+Y+'" r="3.2" fill="#15A6DB"/>'; });
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#15A6DB" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+dots+'</svg>';
+}
+let STATE=null;
+function render(d){
+  STATE=d;
+  if(d.empty){document.getElementById('app').innerHTML='<div class="loading">아직 리포트가 없습니다.</div>';return;}
+  document.getElementById('dlabel').textContent=dlabel(d.date);
+  const i=d.dates.indexOf(d.date);
+  document.getElementById('prev').disabled=i<=0;
+  document.getElementById('next').disabled=i>=d.dates.length-1;
+  const t=d.total||{};
+  let h='';
+  h+='<div class="card hero"><div class="lbl">직영 6개점 총매출 (할인 제외 · 부가세 포함)</div>';
+  h+='<div class="big">'+W(t.gross)+'원</div>';
+  h+='<div class="row"><div><div class="lbl">순매출 (부가세 제외)</div><div class="mid">'+man(t.net)+'</div></div>';
+  h+='<div><div class="lbl">오늘 예상 이익</div><div class="mid'+(t.profit<0?' neg':'')+'">'+man(t.profit)+'</div></div></div>';
+  h+='<div class="chips"><span class="chip">전주 같은 요일 '+P(t.wow)+'</span><span class="chip">전월 같은 요일 '+P(t.mom)+'</span><span class="chip">'+(t.grade||'')+'</span></div>';
+  if(t.comment) h+='<div class="cmt">'+t.comment+'</div>';
+  const M=d.mtdTotal;
+  if(M){
+    const mm=Number(d.date.slice(5,7)), dd=Number(d.date.slice(8,10));
+    h+='<div class="mtd"><div class="lbl">'+mm+'월 누적 (1~'+dd+'일) · 월말 예상</div><div class="grid3">';
+    h+='<div><div class="lbl">누적 총매출</div><div class="v">'+eok(M.gross)+'</div></div>';
+    h+='<div><div class="lbl">누적 예상 이익</div><div class="v'+(M.profit<0?' neg':'')+'">'+man(M.profit)+'</div></div>';
+    h+='<div><div class="lbl">월말 예상 이익</div><div class="v'+(M.fProfit<0?' neg':'')+'">'+man(M.fProfit)+'</div></div>';
+    h+='</div><div class="s">월말 예상 총매출 '+eok(M.fGross)+' · 남은 날은 이번 달 같은 요일 평균으로 계산 (크리스마스 특수 미반영)</div></div>';
+  }
+  h+='</div>';
+  const hasRank=d.rank&&d.rank.length, hasCake=!!d.cake;
+  if(hasRank||hasCake){
+    h+='<div class="navbtns">';
+    if(hasRank) h+='<button class="navbtn" onclick="openPage(\'rank\')"><span>매장 순위<small>최근 7일 이익 비교</small></span><span class="ar">›</span></button>';
+    if(hasCake) h+='<button class="navbtn" onclick="openPage(\'cake\')"><span>케이크 예약<small>예약 · EPA 생산·이관</small></span><span class="ar">›</span></button>';
+    h+='</div>';
+  }
+  h+='<div class="sec"><h2>지점별</h2><span>예상 이익 = 순매출 − 원가 − 인건비 − 임관리비 (추정)</span></div><div class="grid">';
+  d.stores.forEach(s=>{
+    let tag='';
+    if(d.best===s.store) tag='<span class="tag">오늘 가장 흥함</span>';
+    if(d.worst===s.store) tag='<span class="tag">오늘 가장 저조</span>';
+    h+='<div class="card store"><div class="top"><div><span class="nm">'+s.name+'</span><span class="code">'+s.store+'</span>'+tag+'</div>'+badge(s.grade)+'</div>';
+    h+='<div class="amt">'+W(s.gross)+'원</div>';
+    h+='<div class="pf">예상 이익 <b class="'+(s.profit<0?'neg':'')+'">'+W(s.profit)+'원</b></div>';
+    h+='<div class="cmp"><span>전주 <b>'+P(s.wow)+'</b></span><span>전월 <b>'+P(s.mom)+'</b></span><span>7일평균 <b>'+P(s.vsAvg)+'</b></span></div>';
+    if(s.mtd) h+='<div class="smtd">이번 달 누적 이익 <b class="'+(s.mtd.profit<0?'neg':'')+'">'+man(s.mtd.profit)+'</b> · 월말 예상 <b class="'+(s.mtd.fProfit<0?'neg':'')+'">'+man(s.mtd.fProfit)+'</b></div>';
+    if(s.labor){const L=s.labor;h+='<div class="staff"><span>인원 <b>'+L.ppl+'명</b></span><span>인건비율 <b>'+(L.ratio*100).toFixed(1)+'%</b> (기준 '+(L.avg*100).toFixed(0)+'%)</span><span class="jd'+(L.judge==='적정'?'':(L.judge==='인원 과다'?' warn over':' warn'))+'">'+L.judge+'</span></div>';}
+    h+=spark((d.trend||{})[s.store]||[]);
+    if(s.comment) h+='<div class="cmt">'+s.comment+'</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  if(d.notes&&d.notes.length){
+    h+='<div class="sec"><h2>최근 7일 특이사항</h2><span>폐기 · 고객관리 · 보고</span></div><div class="card notes">';
+    const groups={}; d.notes.forEach(n=>{(groups[n.store]=groups[n.store]||{name:n.name,items:[]}).items.push(n);});
+    Object.keys(groups).forEach(k=>{const g=groups[k];
+      h+='<div class="grp"><div class="gname">'+g.name+(k!=='전체'?' <span class="code" style="font-size:11px;color:#6b6b6b">'+k+'</span>':'')+'</div><ul>';
+      g.items.forEach(n=>{h+='<li><span class="k">'+n.kind+'</span><span>'+n.text+'</span></li>';});
+      h+='</ul></div>';});
+    h+='</div>';
+  }
+  h+='<div class="foot">매일 06시에 전날 슬랙 일일보고를 모아 갱신됩니다. 원가율·인건비율은 매장별 최근 6개월 손익계산서 기준, 임관리비는 매장 영업일 기준 일할(수수료형은 수수료율과 MG 중 큰 금액)로 계산한 추정치입니다.<br>갱신 '+(d.updatedAt||'')+((IS_IOS||IS_AND)?'<button class="helpbtn" onclick="showA2H(true)">홈 화면에 추가하는 법</button>':'')+'</div>';
+  document.getElementById('app').innerHTML=h;
+}
+function load(date){
+  document.getElementById('app').innerHTML='<div class="loading">불러오는 중…</div>';
+  if(!TOK){showLogin(date);return;}
+  api({action:'data',date:date||null,tok:TOK}).then(render).catch(e=>{ if(String(e.message||e).indexOf('AUTH')>=0){try{localStorage.removeItem('rt');}catch(_){} TOK='';showLogin(date);return;} document.getElementById('app').innerHTML='<div class="loading">불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';});
+}
+// 암호 입력 (한 번 맞추면 이 기기에 저장 — 암호를 바꾸기 전까지 다시 묻지 않음)
+function showLogin(date, wrong){
+  document.getElementById('app').innerHTML='<div class="card login"><div class="lbl">COLECTIVO 데일리 리포트</div><h3>암호를 입력해 주세요</h3><p>처음 한 번만 입력하면 이 기기에서는 다시 묻지 않습니다.</p><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="암호"><div class="err">'+(wrong?'암호가 맞지 않습니다.':'')+'</div><button id="pwgo">열기</button></div>';
+  const go=()=>{const v=document.getElementById('pw').value; if(!v) return; document.getElementById('pwgo').disabled=true;
+    api({action:'login',pw:v}).then(r=>{ const t=r&&r.tok; if(!t){showLogin(date,true);return;} TOK=t; try{localStorage.setItem('rt',t);}catch(e){} load(date); })
+      .catch(e=>{document.getElementById('app').innerHTML='<div class="loading">'+e.message+'</div>';});};
+  document.getElementById('pwgo').onclick=go;
+  document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')go();};
+  setTimeout(()=>{try{document.getElementById('pw').focus();}catch(e){}},50);
+}
+// 홈 화면 추가 안내 (모바일에서 처음 한 번)
+const UA=navigator.userAgent||'';
+const IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&'ontouchend' in document);
+const IS_AND=/Android/i.test(UA);
+function seen(){try{return localStorage.getItem('a2h_done')==='1';}catch(e){return sessionStorage&&sessionStorage.getItem&&(function(){try{return sessionStorage.getItem('a2h_done')==='1'}catch(_){return false}})();}}
+function markSeen(){try{localStorage.setItem('a2h_done','1');}catch(e){try{sessionStorage.setItem('a2h_done','1');}catch(_){}}}
+function showA2H(force){
+  if(!force&&(seen()||!(IS_IOS||IS_AND)))return;
+  let steps;
+  if(IS_IOS){
+    steps='<li><span>화면 아래(사파리) 또는 주소창 옆(크롬)의 <span class="ic">공유 ⬆︎</span> 버튼을 누르세요.</span></li>'+
+          '<li><span>메뉴를 아래로 내려 <b>홈 화면에 추가</b>를 누르세요.</span></li>'+
+          '<li><span>오른쪽 위 <b>추가</b>를 누르면 끝입니다.</span></li>';
+  }else{
+    steps='<li><span>오른쪽 위 <span class="ic">⋮</span> 버튼을 누르세요.</span></li>'+
+          '<li><span><b>홈 화면에 추가</b> 또는 <b>설치 및 바로가기 만들기</b>를 누르세요. (휴대폰마다 이름이 다릅니다)</span></li>'+
+          '<li><span><b>바로가기 만들기</b> 또는 <b>추가</b>를 누르면 끝입니다.</span></li>';
+  }
+  const el=document.createElement('div');el.className='a2h';
+  el.innerHTML='<div class="sheet"><h3>홈 화면에 추가해 두세요</h3><p>한 번만 해 두면 다음부터는 아이콘만 누르면 매일 아침 리포트가 바로 열립니다.</p><ol>'+steps+'</ol><div class="btns"><button class="ghost" id="a2hLater">나중에</button><button id="a2hOk">확인했어요</button></div></div>';
+  document.body.appendChild(el);
+  document.getElementById('a2hOk').onclick=()=>{markSeen();el.remove();};
+  document.getElementById('a2hLater').onclick=()=>{el.remove();};
+}
+if(VIEW!=='cake') setTimeout(()=>showA2H(false),900);
+document.getElementById('prev').onclick=()=>{const i=STATE.dates.indexOf(STATE.date);if(i>0)load(STATE.dates[i-1]);};
+document.getElementById('next').onclick=()=>{const i=STATE.dates.indexOf(STATE.date);if(i<STATE.dates.length-1)load(STATE.dates[i+1]);};
+function loadCake(){
+  document.querySelector('header h1').textContent='케이크 예약 현황';
+  document.querySelector('.datebar').style.display='none';
+  document.getElementById('app').innerHTML='<div class="loading">불러오는 중…</div>';
+  api({action:'cake'}).then(r=>{
+    if(!r||!r.cake){document.getElementById('app').innerHTML='<div class="loading">표시할 예약이 없습니다.</div>';return;}
+    STATE={cake:r.cake}; openPage('cake');
+    const pg=document.getElementById('subpage'); if(pg){ const b=pg.querySelector('.back'); if(b) b.remove();
+      pg.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="brand" style="margin:6px 0 2px">COLECTIVO</div><h1 style="margin:0 0 10px">케이크 예약 현황</h1>');
+      pg.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="foot">슬랙 지점별 홀케이크 예약 스레드를 매시간 모아 갱신됩니다. 화면은 10분마다 새로 불러옵니다.<br>불러온 시각 '+r.updatedAt+'</div>'); }
+  }).catch(e=>{document.getElementById('app').innerHTML='<div class="loading">불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>';});
+}
+if(VIEW==='cake'){ loadCake(); setInterval(loadCake, 600000); } else { load(); }
+</script>
+</body>
+</html>
