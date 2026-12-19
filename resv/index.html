@@ -96,6 +96,7 @@
 .planbtn small{display:block;font-size:11.5px;font-weight:600;color:#777;margin-top:2px;text-align:left}
 .planbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
 .instbtn{width:100%;height:44px;border-radius:12px;border:1.5px dashed #111;background:transparent;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;margin:0 0 14px}
+.instchip{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 10px;border-radius:999px;border:1px solid #111;background:#fff;font-size:11.5px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;margin:0 0 8px}
 .guide ol{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.7}
 .intro{text-align:center}.intro img{width:72px;height:72px;border-radius:18px;margin:6px auto 10px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .intro p{font-size:14px;color:#444;line-height:1.6;margin:0 0 16px}
@@ -291,8 +292,8 @@ window.addEventListener('popstate',()=>{ if(!D) return; if(isStore()){ openStore
 // ───── 홈 화면에 앱으로 추가 ─────
 let DEFER=null, APPSET=false;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); DEFER=e; });
-window.addEventListener('appinstalled',()=>{ DEFER=null; toast('홈 화면에 추가했습니다'); document.querySelectorAll('.instbtn').forEach(b=>b.remove()); });
-function INSTBTN(){ return (KEY&&!STANDALONE)?'<button class="instbtn" onclick="installApp()">📲 홈 화면에 앱으로 추가</button>':''; }
+window.addEventListener('appinstalled',()=>{ DEFER=null; toast('홈 화면에 추가했습니다'); document.querySelectorAll('.instbtn,.instchip').forEach(b=>b.remove()); });
+function INSTBTN(){ return ''; }
 const APPCOLOR={EPA:['#F3C946','#000000'],DTW:['#DB748D','#FFFFFF'],PGT:['#34A88E','#FFFFFF'],PCT:['#15A6DB','#FFFFFF'],SSQ:['#EFDFCE','#000000'],GCR:['#000000','#FFFFFF'],HQ:['#000000','#F3C946']};
 function drawIcon(code,n){
   const k=APPCOLOR[code]?code:'HQ', [bg,fg]=APPCOLOR[k], label=k==='HQ'?'전지점':code;
@@ -311,6 +312,7 @@ function appName(){ return 'COLECTIVO '+(isStore()?D.stores[0].code+' ':'')+'홀
 function appShort(){ return (isStore()?D.stores[0].code:'본사')+' 홀케이크'; }
 function setupApp(){
   if(APPSET||!KEY) return; APPSET=true;
+  if(!STANDALONE){ const br=document.querySelector('.brand'); if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" onclick="installApp()">📲 앱으로 추가</button>'); }
   const base=location.origin+'/daily-report/', name=appName(), i192=drawIcon(appCode(),192), i512=drawIcon(appCode(),512);
   const man={name:name, short_name:appShort(), id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY, scope:base+'resv/', display:'standalone',
     background_color:'#f0e2d4', theme_color:'#111111', lang:'ko',
