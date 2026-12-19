@@ -281,7 +281,7 @@ function render(d){
   if(hasRank||hasCake){
     h+='<div class="navbtns">';
     if(hasRank) h+='<button class="navbtn" onclick="openPage(\'rank\')"><span>매장 순위<small>최근 7일 이익 비교</small></span><span class="ar">›</span></button>';
-    if(hasCake) h+='<button class="navbtn" onclick="openPage(\'cake\')"><span>케이크 예약<small>예약 · EPA 생산·이관</small></span><span class="ar">›</span></button>';
+    if(hasCake) h+='<button class="navbtn" onclick="location.href=\'../resv/?from=app\'"><span>홀케이크 예약 명단<small>지점별 예약 · 이관 일정</small></span><span class="ar">›</span></button>';
     h+='</div>';
   }
   h+='<div class="sec"><h2>지점별</h2><span>예상 이익 = 순매출 − 원가 − 인건비 − 임관리비 (추정)</span></div><div class="grid">';
