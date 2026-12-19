@@ -102,9 +102,9 @@ const EXEC='https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_
 let D=null, CUR=null, PAST=false;
 try{ if(new URLSearchParams(location.search).get('from')==='app') sessionStorage.setItem('resv_from_app','1'); }catch(e){}
 const FROM_APP=(()=>{try{return sessionStorage.getItem('resv_from_app')==='1';}catch(e){return false;}})();
-const KEY=new URLSearchParams(location.search).get('k')||'';
+const KEY=(()=>{const p=new URLSearchParams(location.search); if(p.get('k')) return p.get('k'); for(const [k,v] of p) if(!v&&/^[A-Za-z]{2,3}\d{4}$/.test(k)) return k.toUpperCase(); return '';})();
 const TOK=(()=>{try{return localStorage.getItem('rt')||'';}catch(e){return '';}})();
-const KQ=KEY?'k='+encodeURIComponent(KEY):'';
+const KQ=KEY;
 const isStore=()=>D&&D.mode==='store';
 const PLANBTN='<button class="planbtn" onclick="location.href=\'../cake/'+(KQ?'?'+KQ:'')+'\'"><span>이관 일정 요약 보기<small>EPA 딸기 폭설 생산·이관 · 지점별 예약 합계</small></span><span>›</span></button>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
