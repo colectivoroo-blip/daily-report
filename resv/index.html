@@ -151,7 +151,16 @@ function openStore(code,push){
   document.getElementById('app').innerHTML=h;
   if(push) window.scrollTo(0,0);
 }
-const ITEMS=['딸기 폭설 생크림 케이크 (라지)','생딸기 생크림 케이크 (2호)','생초콜릿 마틸다 케이크','초코 얼그레이 무화과 케이크 (2호)','레몬 머랭 케이크 (2호)'];
+const ITEMS=['딸기 폭설 생크림 케이크 (라지)','딸기 폭설 생크림 케이크 (레귤러)',
+ '생초콜릿 마틸다 케이크 (2호)','생초콜릿 마틸다 케이크 (1호)',
+ '생딸기 생크림 케이크 (2호)','생딸기 생크림 케이크 (1호)',
+ '초코 얼그레이 무화과 케이크 (2호)','초코 얼그레이 무화과 케이크 (1호)',
+ '레몬 머랭 케이크 (2호)','레몬 머랭 케이크 (1호)',
+ '흑임자 인절미떡 케이크 (2호)','흑임자 인절미떡 케이크 (1호)',
+ '바스크 치즈 케이크 (2호)',
+ '제주감귤 루이보스 티 크림 케이크 (2호)','제주감귤 루이보스 티 크림 케이크 (1호)',
+ '생생복숭아통 케이크 (1호)','생생멜론통 케이크 (1호)',
+ '티라미수 케이크 (2호)','티라미수 케이크 (1호)'];
 const ROUTES=['방문','전화','네이버','에이블리','기타'];
 function chips(id,arr,val){return '<div class="chips2" id="'+id+'">'+arr.map(a=>'<button type="button" data-v="'+esc(a)+'" class="'+(a===val?'on':'')+'">'+esc(a)+'</button>').join('')+'</div>';}
 function chipVal(id){const b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:'';}
