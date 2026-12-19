@@ -94,7 +94,8 @@
   .navbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .navbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid #111;border-radius:14px;padding:14px 14px 14px 16px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;text-align:left;font-family:inherit;box-shadow:0 3px 0 #111;transition:transform .08s,box-shadow .08s}
   .navbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
-  .navbtn small{display:block;font-size:11px;font-weight:600;color:rgba(0,0,0,.62);margin-top:3px}
+  .navbtn small{display:block;font-size:11px;font-weight:600;color:rgba(0,0,0,.62);margin-top:4px}
+  .navbtn b{display:block;font-size:17px;font-weight:800;line-height:1.22;white-space:nowrap;letter-spacing:-.2px}
   .navbtns .navbtn:nth-child(1){background:var(--y)}
   .navbtns .navbtn:nth-child(2){background:var(--p)}
   .navbtn .ar{flex:0 0 28px;height:28px;border-radius:50%;background:#111;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;line-height:1}
@@ -280,8 +281,8 @@ function render(d){
   const hasRank=d.rank&&d.rank.length, hasCake=!!d.cake;
   if(hasRank||hasCake){
     h+='<div class="navbtns">';
-    if(hasRank) h+='<button class="navbtn" onclick="openPage(\'rank\')"><span>매장 순위<small>최근 7일 이익 비교</small></span><span class="ar">›</span></button>';
-    if(hasCake) h+='<button class="navbtn" onclick="location.href=\'../resv/?from=app\'"><span>홀케이크 예약 명단<small>지점별 예약 · 이관 일정</small></span><span class="ar">›</span></button>';
+    if(hasRank) h+='<button class="navbtn" onclick="openPage(\'rank\')"><span><b>매장 순위</b><small>최근 7일 이익 비교</small></span><span class="ar">›</span></button>';
+    if(hasCake) h+='<button class="navbtn" onclick="location.href=\'../resv/?from=app\'"><span><b>홀케이크<br>예약 명단</b><small>예약 · 이관 일정</small></span><span class="ar">›</span></button>';
     h+='</div>';
   }
   h+='<div class="sec"><h2>지점별</h2><span>예상 이익 = 순매출 − 원가 − 인건비 − 임관리비 (추정)</span></div><div class="grid">';
