@@ -117,8 +117,10 @@ try{ if(new URLSearchParams(location.search).get('from')==='app') sessionStorage
 const FROM_APP=(()=>{try{return sessionStorage.getItem('resv_from_app')==='1';}catch(e){return false;}})();
 const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}})();
 const KEY=(()=>{const p=new URLSearchParams(location.search); let k=p.get('k')||''; if(!k) for(const [a,v] of p) if(!v&&/^[A-Za-z]{2,3}\d{4}$/.test(a)){k=a.toUpperCase();break;}
-  try{ if(k) localStorage.setItem('resv_key',k); else if(STANDALONE) k=localStorage.getItem('resv_key')||''; }catch(e){}
+  try{ if(k) localStorage.setItem('resv_key',k); else if(STANDALONE&&!FROM_APP&&!p.has('from')) k=localStorage.getItem('resv_key')||''; }catch(e){}
   return k;})();
+// 예약 명단 앱(홈 화면 아이콘)으로 열렸는지 — 리포트 앱 창 안에서 열린 것과 구분 (아이콘 시작 주소에 &a=1)
+const OURAPP=(()=>{ const a=new URLSearchParams(location.search).has('a'); try{ if(a) sessionStorage.setItem('resv_app','1'); return STANDALONE&&(a||sessionStorage.getItem('resv_app')==='1'); }catch(e){ return STANDALONE&&a; } })();
 const TOK=(()=>{try{return localStorage.getItem('rt')||'';}catch(e){return '';}})();
 const KQ=KEY;
 const isStore=()=>D&&D.mode==='store';
@@ -312,9 +314,9 @@ function appName(){ return 'COLECTIVO '+(isStore()?D.stores[0].code+' ':'')+'홀
 function appShort(){ return (isStore()?D.stores[0].code:'본사')+' 홀케이크'; }
 function setupApp(){
   if(APPSET||!KEY) return; APPSET=true;
-  if(!STANDALONE){ const br=document.querySelector('.brand'); if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" onclick="installApp()">📲 앱으로 추가</button>'); }
+  if(!OURAPP){ const br=document.querySelector('.brand'); if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" onclick="installApp()">📲 앱으로 추가</button>'); }
   const base=location.origin+'/daily-report/', name=appName(), i192=drawIcon(appCode(),192), i512=drawIcon(appCode(),512);
-  const man={name:name, short_name:appShort(), id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY, scope:base+'resv/', display:'standalone',
+  const man={name:name, short_name:appShort(), id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY+'&a=1', scope:base+'resv/', display:'standalone',
     background_color:'#f0e2d4', theme_color:'#111111', lang:'ko',
     icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'}]};
   try{
@@ -330,7 +332,8 @@ function installApp(){
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const inapp=/KAKAOTALK|Slack|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|wv\)/i.test(ua);
   let body='';
-  if(inapp) body='<div class="tip">지금은 카카오톡·슬랙 같은 앱 안에서 열려 있어 바로 추가할 수 없어요. 오른쪽 위(또는 아래) 메뉴에서 <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 누른 뒤, 이 버튼을 다시 눌러 주세요.</div>';
+  if(STANDALONE&&!OURAPP) body='<div class="tip">지금은 데일리 리포트 앱 창 안에서 열려 있어요. 오른쪽 위 <b>⋮</b> 메뉴에서 <b>Chrome에서 열기</b>를 누른 뒤, 왼쪽 위 <b>📲 앱으로 추가</b>를 다시 눌러 주세요.</div>';
+  else if(inapp) body='<div class="tip">지금은 카카오톡·슬랙 같은 앱 안에서 열려 있어 바로 추가할 수 없어요. 오른쪽 위(또는 아래) 메뉴에서 <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 누른 뒤, 이 버튼을 다시 눌러 주세요.</div>';
   if(ios) body+='<ol><li>Safari 아래쪽(또는 위쪽)의 <b>공유 버튼</b> <span style="font-size:17px">⬆︎</span> 누르기</li><li>목록을 올려 <b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol>';
   else body+='<ol><li>크롬 오른쪽 위 <b>⋮</b> 메뉴 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 누르기</li><li><b>설치·추가</b> 누르기</li></ol>';
   body+='<div class="tip">홈 화면에 생긴 <b>'+esc(appShort())+'</b> 아이콘을 누르면 바로 이 화면이 열립니다.</div>';
@@ -352,7 +355,7 @@ function load(first){
   fetch(EXEC+'?view=resvjson&k='+encodeURIComponent(KEY)+'&t='+encodeURIComponent(TOK)+'&_='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(r=>{
     if(r&&r.error==='AUTH'){ document.getElementById('app').innerHTML='<div class="loading">링크가 올바르지 않습니다.<br>본사에서 받은 예약 명단 링크로 다시 열어 주세요.</div>'; return; }
     if(!r||!r.rows) throw 0; D=r; setupApp();
-    if(first&&KEY&&!STANDALONE) setTimeout(showIntro,300);
+    if(first&&KEY&&!OURAPP) setTimeout(showIntro,300);
     if(isStore()){ openStore(D.stores[0].code,false); return; }
     const s=CUR||new URLSearchParams(location.search).get('s');
     if(s&&D.stores.some(x=>x.code===s)) openStore(s,false); else home();
