@@ -102,7 +102,11 @@ const EXEC='https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_
 let D=null, CUR=null, PAST=false;
 try{ if(new URLSearchParams(location.search).get('from')==='app') sessionStorage.setItem('resv_from_app','1'); }catch(e){}
 const FROM_APP=(()=>{try{return sessionStorage.getItem('resv_from_app')==='1';}catch(e){return false;}})();
-const PLANBTN='<button class="planbtn" onclick="location.href=\'../cake/\'"><span>이관 일정 요약 보기<small>EPA 딸기 폭설 생산·이관 · 지점별 예약 합계</small></span><span>›</span></button>';
+const KEY=new URLSearchParams(location.search).get('k')||'';
+const TOK=(()=>{try{return localStorage.getItem('rt')||'';}catch(e){return '';}})();
+const KQ=KEY?'k='+encodeURIComponent(KEY):'';
+const isStore=()=>D&&D.mode==='store';
+const PLANBTN='<button class="planbtn" onclick="location.href=\'../cake/'+(KQ?'?'+KQ:'')+'\'"><span>이관 일정 요약 보기<small>EPA 딸기 폭설 생산·이관 · 지점별 예약 합계</small></span><span>›</span></button>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const live=r=>r.status!=='취소';
 function tsbar(synced){
@@ -124,15 +128,15 @@ function home(){
 function foot(){return '<div class="foot">슬랙 지점별 홀케이크 예약 스레드를 매시간 모아 갱신됩니다. 화면은 10분마다 새로 불러옵니다.<br>불러온 시각 '+esc(D.updatedAt)+'</div>';}
 function openStore(code,push){
   CUR=code;
-  if(push){ try{ history.pushState({s:code},'','?s='+code); }catch(e){} }
+  if(push){ try{ history.pushState({s:code},'','?s='+code+(KQ?'&'+KQ:'')); }catch(e){} }
   const st=D.stores.find(s=>s.code===code)||{name:''};
   const all=D.rows.filter(r=>r.store===code);
   const rows=all.filter(r=>PAST||!r.past);
   const up=all.filter(r=>!r.past&&live(r));
-  let h='<button class="back" onclick="goHome()">‹ 지점 선택</button>'+tsbar(D.synced);
+  let h=(isStore()?'':'<button class="back" onclick="goHome()">‹ 지점 선택</button>')+tsbar(D.synced);
   h+='<div class="top"><h2>'+code+'<small>'+esc(st.name)+'</small></h2><label class="tog"><input type="checkbox" '+(PAST?'checked':'')+' onchange="PAST=this.checked;openStore(CUR,false)"> 지난 예약 포함</label></div>';
   h+='<div class="sum"><div><div class="l">앞으로 예약</div><div class="n">'+up.length+'건</div></div><div><div class="l">케이크 수량</div><div class="n">'+up.reduce((a,r)=>a+r.qty,0)+'개</div></div></div>';
-  h+='<button class="addbtn" onclick="openForm()">＋ 새 예약 등록</button>'+PLANBTN;
+  h+='<button class="addbtn" onclick="openForm()">＋ 새 예약 등록</button>'+(isStore()?'':PLANBTN);
   if(!rows.length){ h+='<div class="empty">표시할 예약이 없습니다.</div>'; }
   const days=[...new Set(rows.map(r=>r.date))];
   days.forEach(d=>{
@@ -198,7 +202,7 @@ function toast(t){const el=document.createElement('div');el.className='toast';el
 function saveForm(){
   const v=id=>document.getElementById(id).value.trim();
   let item=v('f_item'); if(item==='__etc') item=v('f_item2');
-  const body={action:'add',store:CUR,date:v('f_date'),time:v('f_time'),item:item,qty:Number(v('f_qty')),name:v('f_name'),tel:v('f_tel'),pay:chipVal('f_pay'),route:chipVal('f_route'),note:v('f_note'),writer:v('f_writer')};
+  const body={action:'add',key:KEY,tok:TOK,store:CUR,date:v('f_date'),time:v('f_time'),item:item,qty:Number(v('f_qty')),name:v('f_name'),tel:v('f_tel'),pay:chipVal('f_pay'),route:chipVal('f_route'),note:v('f_note'),writer:v('f_writer')};
   const err=t=>{document.getElementById('f_err').textContent=t;};
   if(!body.date) return err('픽업일을 골라 주세요.');
   if(!body.item) return err('케이크를 골라 주세요.');
@@ -252,7 +256,7 @@ function saveChange(){
   const v=id=>document.getElementById(id).value.trim();
   const type=document.querySelector('.seg button.on').dataset.t;
   let item=v('c_item'); if(item==='__etc') item=v('c_item2');
-  const body={action:'change',type:type,store:CUR,id:r.id,k:r.k,reason:v('c_reason'),writer:v('c_writer')};
+  const body={action:'change',key:KEY,tok:TOK,type:type,store:CUR,id:r.id,k:r.k,reason:v('c_reason'),writer:v('c_writer')};
   if(type==='edit') Object.assign(body,{date:v('c_date'),time:v('c_time'),item:item,qty:Number(v('c_qty')),pay:chipVal('c_pay'),tel:v('c_tel'),note:v('c_note')});
   const err=t=>{document.getElementById('f_err').textContent=t;};
   if(type==='cancel'&&!body.reason) return err('취소 사유를 넣어 주세요.');
@@ -267,11 +271,13 @@ function saveChange(){
       go.disabled=false; go.textContent=lb; err((x&&(x.message||x.error))||'처리하지 못했습니다. 다시 시도해 주세요.');
     }).catch(()=>{ go.disabled=false; go.textContent=lb; err('처리하지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
 }
-function goHome(){ try{ history.pushState({},'',location.pathname); }catch(e){} home(); window.scrollTo(0,0); }
-window.addEventListener('popstate',()=>{ const s=new URLSearchParams(location.search).get('s'); if(s&&D) openStore(s,false); else if(D) home(); });
+function goHome(){ if(isStore()) return; try{ history.pushState({},'',location.pathname+(KQ?'?'+KQ:'')); }catch(e){} home(); window.scrollTo(0,0); }
+window.addEventListener('popstate',()=>{ if(!D) return; if(isStore()){ openStore(D.stores[0].code,false); return; } const s=new URLSearchParams(location.search).get('s'); if(s) openStore(s,false); else home(); });
 function load(first){
-  fetch(EXEC+'?view=resvjson&t='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(r=>{
+  fetch(EXEC+'?view=resvjson&k='+encodeURIComponent(KEY)+'&t='+encodeURIComponent(TOK)+'&_='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(r=>{
+    if(r&&r.error==='AUTH'){ document.getElementById('app').innerHTML='<div class="loading">링크가 올바르지 않습니다.<br>본사에서 받은 예약 명단 링크로 다시 열어 주세요.</div>'; return; }
     if(!r||!r.rows) throw 0; D=r;
+    if(isStore()){ openStore(D.stores[0].code,false); return; }
     const s=CUR||new URLSearchParams(location.search).get('s');
     if(s&&D.stores.some(x=>x.code===s)) openStore(s,false); else home();
   }).catch(()=>{ if(first) document.getElementById('app').innerHTML='<div class="loading">불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>'; });
