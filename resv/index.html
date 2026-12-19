@@ -86,6 +86,9 @@
 .seg button{flex:1;height:42px;border:0;background:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
 .seg button.on{background:#111;color:#fff}
 .orig{background:#f6f6f6;border-radius:10px;padding:10px 12px;font-size:13px;color:#444;margin-bottom:12px;line-height:1.5}
+.planbtn{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #111;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #111;margin:0 0 14px}
+.planbtn small{display:block;font-size:11.5px;font-weight:600;color:#777;margin-top:2px;text-align:left}
+.planbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
 </style>
 </head>
 <body>
@@ -97,6 +100,9 @@
 <script>
 const EXEC='https://script.google.com/macros/s/AKfycbwmefYB7nsSK-gU939LxcwdNb5u_PzgMayCYgQ6TU6QLNT1IjNbtPgxTYgKhmkF7gdhBA/exec';
 let D=null, CUR=null, PAST=false;
+try{ if(new URLSearchParams(location.search).get('from')==='app') sessionStorage.setItem('resv_from_app','1'); }catch(e){}
+const FROM_APP=(()=>{try{return sessionStorage.getItem('resv_from_app')==='1';}catch(e){return false;}})();
+const PLANBTN='<button class="planbtn" onclick="location.href=\'../cake/\'"><span>이관 일정 요약 보기<small>EPA 딸기 폭설 생산·이관 · 지점별 예약 합계</small></span><span>›</span></button>';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const live=r=>r.status!=='취소';
 function tsbar(synced){
@@ -106,7 +112,7 @@ function tsbar(synced){
 }
 function home(){
   CUR=null;
-  let h=tsbar(D.synced)+'<div class="desc">지점을 누르면 픽업일별 예약이 나옵니다. 고객 이름 가운데와 연락처 앞자리는 가려져 있으니, 픽업하실 때 연락처 뒷자리 4자리로 확인해 주세요.</div><div class="stores">';
+  let h=(FROM_APP?'<button class="back" onclick="location.href=\'../app/\'">‹ 데일리 리포트</button>':'')+tsbar(D.synced)+PLANBTN+'<div class="desc">지점을 누르면 픽업일별 예약이 나옵니다. 고객 이름 가운데와 연락처 앞자리는 가려져 있으니, 픽업하실 때 연락처 뒷자리 4자리로 확인해 주세요.</div><div class="stores">';
   D.stores.forEach(s=>{
     const up=D.rows.filter(r=>r.store===s.code&&!r.past&&live(r));
     const q=up.reduce((a,r)=>a+r.qty,0);
@@ -126,7 +132,7 @@ function openStore(code,push){
   let h='<button class="back" onclick="goHome()">‹ 지점 선택</button>'+tsbar(D.synced);
   h+='<div class="top"><h2>'+code+'<small>'+esc(st.name)+'</small></h2><label class="tog"><input type="checkbox" '+(PAST?'checked':'')+' onchange="PAST=this.checked;openStore(CUR,false)"> 지난 예약 포함</label></div>';
   h+='<div class="sum"><div><div class="l">앞으로 예약</div><div class="n">'+up.length+'건</div></div><div><div class="l">케이크 수량</div><div class="n">'+up.reduce((a,r)=>a+r.qty,0)+'개</div></div></div>';
-  h+='<button class="addbtn" onclick="openForm()">＋ 새 예약 등록</button>';
+  h+='<button class="addbtn" onclick="openForm()">＋ 새 예약 등록</button>'+PLANBTN;
   if(!rows.length){ h+='<div class="empty">표시할 예약이 없습니다.</div>'; }
   const days=[...new Set(rows.map(r=>r.date))];
   days.forEach(d=>{
@@ -160,6 +166,7 @@ const ITEMS=['딸기 폭설 생크림 케이크 (라지)','딸기 폭설 생크�
  '바스크 치즈 케이크 (2호)',
  '제주감귤 루이보스 티 크림 케이크 (2호)','제주감귤 루이보스 티 크림 케이크 (1호)',
  '생생복숭아통 케이크 (1호)','생생멜론통 케이크 (1호)',
+ '바스크 치즈 케이크 (1호)',
  '티라미수 케이크 (2호)','티라미수 케이크 (1호)'];
 const ROUTES=['방문','전화','네이버','에이블리','기타'];
 function chips(id,arr,val){return '<div class="chips2" id="'+id+'">'+arr.map(a=>'<button type="button" data-v="'+esc(a)+'" class="'+(a===val?'on':'')+'">'+esc(a)+'</button>').join('')+'</div>';}
