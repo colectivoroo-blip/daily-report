@@ -293,17 +293,33 @@ let DEFER=null, APPSET=false;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); DEFER=e; });
 window.addEventListener('appinstalled',()=>{ DEFER=null; toast('홈 화면에 추가했습니다'); document.querySelectorAll('.instbtn').forEach(b=>b.remove()); });
 function INSTBTN(){ return (KEY&&!STANDALONE)?'<button class="instbtn" onclick="installApp()">📲 홈 화면에 앱으로 추가</button>':''; }
-function appName(){ return isStore()?D.stores[0].code+' 케이크 예약':'케이크 예약 명단'; }
+const APPCOLOR={EPA:['#F3C946','#000000'],DTW:['#DB748D','#FFFFFF'],PGT:['#34A88E','#FFFFFF'],PCT:['#15A6DB','#FFFFFF'],SSQ:['#EFDFCE','#000000'],GCR:['#000000','#FFFFFF'],HQ:['#000000','#F3C946']};
+function drawIcon(code,n){
+  const k=APPCOLOR[code]?code:'HQ', [bg,fg]=APPCOLOR[k], label=k==='HQ'?'전지점':code;
+  const c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d');
+  x.fillStyle=bg; x.fillRect(0,0,n,n); x.fillStyle=fg; x.textAlign='center'; x.textBaseline='middle';
+  const F='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
+  try{x.letterSpacing=(n*0.012)+'px';}catch(e){}
+  x.font='800 '+Math.round(n*0.088)+'px '+F; x.fillText('COLECTIVO',n/2,n*0.25);
+  try{x.letterSpacing='0px';}catch(e){}
+  x.font='900 '+Math.round(n*(label.length>3?0.24:0.30))+'px '+F; x.fillText(label,n/2,n*0.54);
+  x.globalAlpha=.9; x.font='700 '+Math.round(n*0.085)+'px '+F; x.fillText('홀케이크 예약',n/2,n*0.80);
+  return c.toDataURL('image/png');
+}
+function appCode(){ return isStore()?D.stores[0].code:'HQ'; }
+function appName(){ return 'COLECTIVO '+(isStore()?D.stores[0].code+' ':'')+'홀케이크 예약 명단'; }
+function appShort(){ return (isStore()?D.stores[0].code:'본사')+' 홀케이크'; }
 function setupApp(){
   if(APPSET||!KEY) return; APPSET=true;
-  const base=location.origin+'/daily-report/', name=appName();
-  const man={name:'COLECTIVO '+name, short_name:name, id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY, scope:base+'resv/', display:'standalone',
+  const base=location.origin+'/daily-report/', name=appName(), i192=drawIcon(appCode(),192), i512=drawIcon(appCode(),512);
+  const man={name:name, short_name:appShort(), id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY, scope:base+'resv/', display:'standalone',
     background_color:'#f0e2d4', theme_color:'#111111', lang:'ko',
-    icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]};
+    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'}]};
   try{
     let l=document.querySelector('link[rel=manifest]'); if(!l){ l=document.createElement('link'); l.rel='manifest'; document.head.appendChild(l); }
     l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
-    document.title=name; const m=document.querySelector('meta[name=apple-mobile-web-app-title]'); if(m) m.content=name;
+    document.title=name; const m=document.querySelector('meta[name=apple-mobile-web-app-title]'); if(m) m.content=appShort();
+    const ti=document.querySelector('link[rel=apple-touch-icon]'); if(ti) ti.href=drawIcon(appCode(),180);
     if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
   }catch(e){}
 }
@@ -315,7 +331,7 @@ function installApp(){
   if(inapp) body='<div class="tip">지금은 카카오톡·슬랙 같은 앱 안에서 열려 있어 바로 추가할 수 없어요. 오른쪽 위(또는 아래) 메뉴에서 <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 누른 뒤, 이 버튼을 다시 눌러 주세요.</div>';
   if(ios) body+='<ol><li>Safari 아래쪽(또는 위쪽)의 <b>공유 버튼</b> <span style="font-size:17px">⬆︎</span> 누르기</li><li>목록을 올려 <b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol>';
   else body+='<ol><li>크롬 오른쪽 위 <b>⋮</b> 메뉴 누르기</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 누르기</li><li><b>설치·추가</b> 누르기</li></ol>';
-  body+='<div class="tip">홈 화면에 생긴 <b>'+esc(appName())+'</b> 아이콘을 누르면 바로 이 화면이 열립니다.</div>';
+  body+='<div class="tip">홈 화면에 생긴 <b>'+esc(appShort())+'</b> 아이콘을 누르면 바로 이 화면이 열립니다.</div>';
   const el=document.createElement('div'); el.className='modal'; el.id='fm';
   el.innerHTML='<div class="sheet guide"><h3>홈 화면에 앱으로 추가</h3>'+body+'<div class="fbtns"><button class="go" type="button" onclick="closeForm()">확인</button></div></div>';
   document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el) closeForm(); });
@@ -324,8 +340,8 @@ function showIntro(){
   try{ if(localStorage.getItem('resv_noinstall')===KEY) return; }catch(e){}
   if(document.getElementById('fm')) return;
   const el=document.createElement('div'); el.className='modal'; el.id='fm';
-  el.innerHTML='<div class="sheet intro"><img src="../icon-192.png" alt=""><h3>'+esc(appName())+' 앱으로 쓰기</h3>'+
-    '<p>홈 화면에 추가해 두면 링크를 다시 찾을 필요 없이<br>아이콘 하나로 바로 예약 명단이 열립니다.</p>'+
+  el.innerHTML='<div class="sheet intro"><img src="'+drawIcon(appCode(),192)+'" alt=""><h3>'+esc(appName())+'</h3>'+
+    '<p>앱으로 홈 화면에 추가해 두면 링크를 다시 찾을 필요 없이<br>아이콘 하나로 바로 예약 명단이 열립니다.</p>'+
     '<div class="fbtns"><button class="ghost" type="button" onclick="closeForm()">그냥 보기</button><button class="go" type="button" onclick="closeForm();installApp()">홈 화면에 추가</button></div>'+
     '<button class="skip" type="button" onclick="try{localStorage.setItem(\'resv_noinstall\',KEY)}catch(e){};closeForm()">다시 보지 않기</button></div>';
   document.body.appendChild(el);
