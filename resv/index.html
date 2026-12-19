@@ -97,6 +97,9 @@
 .planbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
 .instbtn{width:100%;height:44px;border-radius:12px;border:1.5px dashed #111;background:transparent;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;margin:0 0 14px}
 .guide ol{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.7}
+.intro{text-align:center}.intro img{width:72px;height:72px;border-radius:18px;margin:6px auto 10px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.intro p{font-size:14px;color:#444;line-height:1.6;margin:0 0 16px}
+.intro .skip{display:block;width:100%;background:none;border:0;color:#888;font-size:13px;margin-top:10px;padding:6px;cursor:pointer;font-family:inherit;text-decoration:underline}
 .guide .tip{background:#fff7d6;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0 14px}
 </style>
 </head>
@@ -317,10 +320,21 @@ function installApp(){
   el.innerHTML='<div class="sheet guide"><h3>홈 화면에 앱으로 추가</h3>'+body+'<div class="fbtns"><button class="go" type="button" onclick="closeForm()">확인</button></div></div>';
   document.body.appendChild(el); el.addEventListener('click',e=>{ if(e.target===el) closeForm(); });
 }
+function showIntro(){
+  try{ if(localStorage.getItem('resv_noinstall')===KEY) return; }catch(e){}
+  if(document.getElementById('fm')) return;
+  const el=document.createElement('div'); el.className='modal'; el.id='fm';
+  el.innerHTML='<div class="sheet intro"><img src="../icon-192.png" alt=""><h3>'+esc(appName())+' 앱으로 쓰기</h3>'+
+    '<p>홈 화면에 추가해 두면 링크를 다시 찾을 필요 없이<br>아이콘 하나로 바로 예약 명단이 열립니다.</p>'+
+    '<div class="fbtns"><button class="ghost" type="button" onclick="closeForm()">그냥 보기</button><button class="go" type="button" onclick="closeForm();installApp()">홈 화면에 추가</button></div>'+
+    '<button class="skip" type="button" onclick="try{localStorage.setItem(\'resv_noinstall\',KEY)}catch(e){};closeForm()">다시 보지 않기</button></div>';
+  document.body.appendChild(el);
+}
 function load(first){
   fetch(EXEC+'?view=resvjson&k='+encodeURIComponent(KEY)+'&t='+encodeURIComponent(TOK)+'&_='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(r=>{
     if(r&&r.error==='AUTH'){ document.getElementById('app').innerHTML='<div class="loading">링크가 올바르지 않습니다.<br>본사에서 받은 예약 명단 링크로 다시 열어 주세요.</div>'; return; }
     if(!r||!r.rows) throw 0; D=r; setupApp();
+    if(first&&KEY&&!STANDALONE) setTimeout(showIntro,300);
     if(isStore()){ openStore(D.stores[0].code,false); return; }
     const s=CUR||new URLSearchParams(location.search).get('s');
     if(s&&D.stores.some(x=>x.code===s)) openStore(s,false); else home();
