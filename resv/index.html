@@ -305,7 +305,13 @@ function goHome(){ if(isStore()) return; try{ history.pushState({},'',location.p
 window.addEventListener('popstate',()=>{ if(!D) return; if(isStore()){ openStore(D.stores[0].code,false); return; } const s=new URLSearchParams(location.search).get('s'); if(s) openStore(s,false); else home(); });
 // ───── 홈 화면에 앱으로 추가 ─────
 let DEFER=null, APPSET=false;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); DEFER=e; });
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); DEFER=e; readyInstall(); });
+// 설치 준비가 되면(크롬이 설치 가능 판단) 안내 창이 열려 있어도 바로 설치 버튼으로 바꿈
+function readyInstall(){
+  document.querySelectorAll('.instchip').forEach(b=>{ b.textContent='📲 앱 설치 (바로 설치)'; });
+  const g=document.querySelector('#fm .guide');
+  if(g&&!g.dataset.ready){ g.dataset.ready='1'; g.insertAdjacentHTML('afterbegin','<div class="tip"><b>지금 바로 설치할 수 있어요.</b></div><div class="fbtns" style="margin-bottom:10px"><button class="go" type="button" onclick="closeForm();installApp()">지금 설치</button></div>'); }
+}
 window.addEventListener('appinstalled',()=>{ DEFER=null; toast('앱을 설치했습니다'); document.querySelectorAll('.instbtn,.instchip').forEach(b=>b.remove()); });
 function INSTBTN(){ return ''; }
 const APPCOLOR={EPA:['#F3C946','#000000'],DTW:['#DB748D','#FFFFFF'],PGT:['#34A88E','#FFFFFF'],PCT:['#15A6DB','#FFFFFF'],SSQ:['#EFDFCE','#000000'],GCR:['#000000','#FFFFFF'],HQ:['#000000','#F3C946']};
@@ -326,7 +332,7 @@ function appName(){ return 'COLECTIVO '+(isStore()?D.stores[0].code+' ':'')+'홀
 function appShort(){ return (isStore()?D.stores[0].code:'본사')+' 홀케이크'; }
 function setupApp(){
   if(APPSET||!KEY) return; APPSET=true;
-  if(!OURAPP){ const br=document.querySelector('.brand'); if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" onclick="installApp()">📲 앱 설치</button>'); }
+  if(!OURAPP){ const br=document.querySelector('.brand'); if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" onclick="installApp()">📲 앱 설치'+(DEFER?' (바로 설치)':'')+'</button>'); }
   const base=location.origin+'/daily-report/', name=appName(), i192=drawIcon(appCode(),192), i512=drawIcon(appCode(),512);
   const man={name:name, short_name:appShort(), id:base+'resv/?'+KEY, start_url:base+'resv/?'+KEY+'&a=1', scope:base+'resv/', display:'standalone',
     background_color:'#f0e2d4', theme_color:'#111111', lang:'ko',
@@ -344,7 +350,7 @@ function installApp(){
   if(STANDALONE&&!OURAPP) body='<div class="tip">지금은 데일리 리포트 앱 창 안에서 열려 있어요. 오른쪽 위 <b>⋮</b> 메뉴에서 <b>Chrome에서 열기</b>를 누른 뒤, 왼쪽 위 <b>📲 앱 설치</b>를 다시 눌러 주세요.</div>';
   else if(inapp) body='<div class="tip">지금은 카카오톡·슬랙 같은 앱 안에서 열려 있어 바로 추가할 수 없어요. 오른쪽 위(또는 아래) 메뉴에서 <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 누른 뒤, 이 버튼을 다시 눌러 주세요.</div>';
   if(ios) body+='<ol><li>Safari 아래쪽(또는 위쪽)의 <b>공유 버튼</b> <span style="font-size:17px">⬆︎</span> 누르기</li><li>목록을 올려 <b>홈 화면에 추가</b> 누르기</li><li>오른쪽 위 <b>추가</b> 누르기</li></ol>';
-  else body+='<ol><li>크롬 오른쪽 위 <b>⋮</b> 메뉴 누르기</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기</li><li><b>설치·추가</b> 누르기</li></ol>';
+  else body+='<div class="tip">설치 준비 중이면 아래 방법으로 설치해 주세요. (몇 초 뒤 <b>지금 설치</b> 버튼이 나오면 그걸 눌러도 됩니다)</div><ol><li>크롬 오른쪽 위 <b>⋮</b> 메뉴 누르기</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> 누르기</li><li><b>설치·추가</b> 누르기</li></ol>';
   body+='<div class="tip">홈 화면에 생긴 <b>'+esc(appShort())+'</b> 아이콘을 누르면 바로 이 화면이 열립니다.</div>';
   const el=document.createElement('div'); el.className='modal'; el.id='fm';
   el.innerHTML='<div class="sheet guide"><h3>앱 설치</h3>'+body+'<div class="fbtns"><button class="go" type="button" onclick="closeForm()">확인</button></div></div>';
