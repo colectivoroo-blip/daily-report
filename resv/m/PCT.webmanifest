@@ -1,0 +1,25 @@
+{
+  "name": "COLECTIVO PCT 홀케이크 예약 명단",
+  "short_name": "PCT 홀케이크",
+  "id": "../?app=PCT",
+  "start_url": "../?a=1&app=PCT",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f0e2d4",
+  "theme_color": "#111111",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "PCT-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "PCT-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
