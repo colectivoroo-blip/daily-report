@@ -1,9 +1,9 @@
 {
   "name": "COLECTIVO 홀케이크 예약 명단",
   "short_name": "본사 홀케이크",
-  "id": "../?app=HQ",
-  "start_url": "../?a=1&app=HQ",
-  "scope": "../",
+  "id": "../HQ/",
+  "start_url": "../HQ/?a=1",
+  "scope": "../HQ/",
   "display": "standalone",
   "background_color": "#f0e2d4",
   "theme_color": "#111111",

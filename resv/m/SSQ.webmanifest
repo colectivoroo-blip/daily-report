@@ -1,9 +1,9 @@
 {
   "name": "COLECTIVO SSQ 홀케이크 예약 명단",
   "short_name": "SSQ 홀케이크",
-  "id": "../?app=SSQ",
-  "start_url": "../?a=1&app=SSQ",
-  "scope": "../",
+  "id": "../SSQ/",
+  "start_url": "../SSQ/?a=1",
+  "scope": "../SSQ/",
   "display": "standalone",
   "background_color": "#f0e2d4",
   "theme_color": "#111111",

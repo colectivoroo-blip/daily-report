@@ -1,9 +1,9 @@
 {
   "name": "COLECTIVO GCR 홀케이크 예약 명단",
   "short_name": "GCR 홀케이크",
-  "id": "../?app=GCR",
-  "start_url": "../?a=1&app=GCR",
-  "scope": "../",
+  "id": "../GCR/",
+  "start_url": "../GCR/?a=1",
+  "scope": "../GCR/",
   "display": "standalone",
   "background_color": "#f0e2d4",
   "theme_color": "#111111",
