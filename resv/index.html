@@ -326,7 +326,7 @@ function openChange(id){
 function saveChange(){
   const r=CH; if(!r) return;
   const v=id=>document.getElementById(id).value.trim();
-  const type=document.querySelector('.seg button.on').dataset.t;
+  const type=document.querySelector('#fm .seg button.on').dataset.t;
   let item=v('c_item'); if(item==='__etc') item=v('c_item2');
   const body={action:'change',key:KEY,tok:TOK,type:type,store:CUR,id:r.id,k:r.k,reason:v('c_reason'),writer:v('c_writer')};
   if(type==='edit') Object.assign(body,{date:v('c_date'),time:v('c_time'),item:item,qty:Number(v('c_qty')),pay:chipVal('c_pay'),tel:v('c_tel'),note:v('c_note')});
