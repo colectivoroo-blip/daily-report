@@ -418,7 +418,9 @@ function setupApp(){
     if('serviceWorker' in navigator) navigator.serviceWorker.register(RESV_ROOT+'sw.js',{scope:RESV_ROOT}).catch(()=>{});
   }catch(e){}
 }
-function installApp(){
+async function installApp(){
+  // 설치 신호가 조금 늦게 오는 경우가 있어 최대 4초 기다렸다가 바로 설치 (2026-12-26 보완)
+  if(!DEFER) await new Promise(res=>{ let n=0; const t=setInterval(()=>{ if(DEFER||++n>=20){ clearInterval(t); res(); } },200); });
   if(DEFER){ DEFER.prompt(); DEFER.userChoice.finally(()=>{DEFER=null;}); return; }
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const inapp=/KAKAOTALK|Slack|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|wv\)/i.test(ua);

@@ -382,14 +382,30 @@ if(VIEW==='cake'){ loadCake(); setInterval(loadCake, 600000); } else { load(); }
 (function(){
   const SA=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   let DEF=null;
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;const c=document.getElementById('instchip');if(c)c.textContent='📲 앱으로 추가 (바로 설치)';});
   window.addEventListener('appinstalled',()=>{DEF=null;const c=document.querySelector('.instchip');if(c)c.remove();const t=document.createElement('div');t.className='ig-toast';t.textContent='홈 화면에 추가했습니다';document.body.appendChild(t);setTimeout(()=>t.remove(),2600);});
   try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{}); }catch(e){}
   if(SA) return;
   const br=document.querySelector('header .brand');
   if(br) br.insertAdjacentHTML('beforebegin','<button class="instchip" type="button" id="instchip">📲 앱으로 추가</button><br>');
   const btn=document.getElementById('instchip'); if(!btn) return;
-  btn.addEventListener('click',()=>{
+  const tryInstall=()=>new Promise(res=>{ if(DEF) return res(true); let n=0; const t=setInterval(()=>{ if(DEF||++n>=20){ clearInterval(t); res(!!DEF); } },200); });
+  // 첫 화면 설치 제안 (2026-12-26 보완) — 런처 첫 화면에서 뜨던 '앱으로 설치하기'를 리포트 첫 화면에서 띄움
+  const intro=()=>{
+    try{ if(localStorage.getItem('dr_noinstall')==='1') return; }catch(e){}
+    const ov=document.createElement('div'); ov.className='ig-ov'; ov.id='dr-intro';
+    ov.innerHTML='<div class="ig"><h3>데일리 리포트를 앱으로 설치할까요?</h3><p style="font-size:13px;color:#555;line-height:1.6;margin:6px 0 14px">홈 화면에 COLECTIVO 아이콘이 생기고, 링크를 찾을 필요 없이 바로 열립니다.</p>'+
+      '<button type="button" data-a="go" style="background:#111;color:#fff">앱 설치</button>'+
+      '<button type="button" data-a="no" style="background:#fff;color:#111;border:1px solid #111;margin-top:8px">그냥 보기</button>'+
+      '<button type="button" data-a="never" style="background:transparent;color:#888;border:0;margin-top:4px;font-size:12px">다시 보지 않기</button></div>';
+    ov.addEventListener('click',e=>{ const a=e.target.dataset&&e.target.dataset.a; if(e.target!==ov&&!a) return; ov.remove();
+      if(a==='never'){ try{localStorage.setItem('dr_noinstall','1')}catch(x){} }
+      if(a==='go') btn.click(); });
+    document.body.appendChild(ov);
+  };
+  setTimeout(intro, 600);
+  btn.addEventListener('click',async()=>{
+    if(!DEF) await tryInstall();
     if(DEF){ DEF.prompt(); DEF.userChoice.finally(()=>{DEF=null;}); return; }
     const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua), inapp=/KAKAOTALK|Slack|Instagram|FBAN|FBAV|NAVER|Line\//i.test(ua);
     let body;

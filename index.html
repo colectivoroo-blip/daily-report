@@ -50,8 +50,9 @@
       e.preventDefault(); deferred = e;
       document.getElementById('install').hidden = false;
     });
+    document.getElementById('install').hidden = false;
     document.getElementById('install').onclick = async () => {
-      if (!deferred) return;
+      if (!deferred) { location.href = APP; return; }
       deferred.prompt();
       await deferred.userChoice;
       deferred = null;
