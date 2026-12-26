@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO SSQ 홀케이크 예약 명단",
   "short_name": "SSQ 홀케이크",
-  "id": "../SSQ/",
+  "id": "/daily-report/?app=SSQ",
   "start_url": "../SSQ/?a=1",
   "scope": "../SSQ/",
   "display": "standalone",

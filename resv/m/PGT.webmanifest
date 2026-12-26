@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO PGT 홀케이크 예약 명단",
   "short_name": "PGT 홀케이크",
-  "id": "../PGT/",
+  "id": "/daily-report/?app=PGT",
   "start_url": "../PGT/?a=1",
   "scope": "../PGT/",
   "display": "standalone",

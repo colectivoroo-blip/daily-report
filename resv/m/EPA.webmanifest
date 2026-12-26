@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO EPA 홀케이크 예약 명단",
   "short_name": "EPA 홀케이크",
-  "id": "../EPA/",
+  "id": "/daily-report/?app=EPA",
   "start_url": "../EPA/?a=1",
   "scope": "../EPA/",
   "display": "standalone",

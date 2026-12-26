@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO DTW 홀케이크 예약 명단",
   "short_name": "DTW 홀케이크",
-  "id": "../DTW/",
+  "id": "/daily-report/?app=DTW",
   "start_url": "../DTW/?a=1",
   "scope": "../DTW/",
   "display": "standalone",

@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO PCT 홀케이크 예약 명단",
   "short_name": "PCT 홀케이크",
-  "id": "../PCT/",
+  "id": "/daily-report/?app=PCT",
   "start_url": "../PCT/?a=1",
   "scope": "../PCT/",
   "display": "standalone",

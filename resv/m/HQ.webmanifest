@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO 홀케이크 예약 명단",
   "short_name": "본사 홀케이크",
-  "id": "../HQ/",
+  "id": "/daily-report/?app=HQ",
   "start_url": "../HQ/?a=1",
   "scope": "../HQ/",
   "display": "standalone",

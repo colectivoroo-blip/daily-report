@@ -1,7 +1,7 @@
 {
   "name": "COLECTIVO GCR 홀케이크 예약 명단",
   "short_name": "GCR 홀케이크",
-  "id": "../GCR/",
+  "id": "/daily-report/?app=GCR",
   "start_url": "../GCR/?a=1",
   "scope": "../GCR/",
   "display": "standalone",

@@ -22,7 +22,7 @@ window.RESV_ROOT=window.RESV_DIR?'../../':'../';
   var OK=['EPA','DTW','PGT','PCT','SSQ','GCR','HQ'];
   // 예전 링크(/resv/?EPA1774)는 지점 폴더(/resv/EPA/?EPA1774)로 옮겨 줌 — 링크는 그대로 써도 됨
   if(!window.RESV_DIR&&k&&OK.indexOf(c)>=0){ location.replace(c+'/'+location.search+location.hash); return; }
-  if(!k&&window.RESV_DIR){ k=localStorage.getItem('resv_key_'+window.RESV_DIR)||''; c=window.RESV_DIR; }
+  if(!k&&window.RESV_DIR){ k=localStorage.getItem('resv_key_'+window.RESV_DIR)||''; if(!k){ var o=localStorage.getItem('resv_key')||''; if(o.toUpperCase().indexOf(window.RESV_DIR)===0) k=o; } c=window.RESV_DIR; }
   if(!k){ var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; if(sa) k=localStorage.getItem('resv_key')||''; c=(k.toUpperCase().match(/^[A-Z]+/)||[''])[0]; }
   if(['EPA','DTW','PGT','PCT','SSQ','GCR','HQ'].indexOf(c)<0) return;
   var mb=window.RESV_DIR?'../m/':'m/';
@@ -146,7 +146,7 @@ try{ if(new URLSearchParams(location.search).get('from')==='app') sessionStorage
 const FROM_APP=(()=>{try{return sessionStorage.getItem('resv_from_app')==='1';}catch(e){return false;}})();
 const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}})();
 const KEY=(()=>{const p=new URLSearchParams(location.search); let k=p.get('k')||''; if(!k) for(const [a,v] of p) if(!v&&/^[A-Za-z]{2,3}\d{4}$/.test(a)){k=a.toUpperCase();break;}
-  try{ const SK=window.RESV_DIR?'resv_key_'+window.RESV_DIR:'resv_key'; if(k){ localStorage.setItem(SK,k); localStorage.setItem('resv_key',k); } else if(window.RESV_DIR) k=localStorage.getItem(SK)||''; else if(STANDALONE&&!FROM_APP&&!p.has('from')) k=localStorage.getItem('resv_key')||''; }catch(e){}
+  try{ const SK=window.RESV_DIR?'resv_key_'+window.RESV_DIR:'resv_key'; if(k){ localStorage.setItem(SK,k); localStorage.setItem('resv_key',k); } else if(window.RESV_DIR){ k=localStorage.getItem(SK)||''; if(!k){ const o=localStorage.getItem('resv_key')||''; if(o.toUpperCase().indexOf(window.RESV_DIR)===0) k=o; } } else if(STANDALONE&&!FROM_APP&&!p.has('from')) k=localStorage.getItem('resv_key')||''; }catch(e){}
   return k;})();
 // 예약 명단 앱(홈 화면 아이콘)으로 열렸는지 — 리포트 앱 창 안에서 열린 것과 구분 (아이콘 시작 주소에 &a=1)
 const OURAPP=(()=>{ const a=new URLSearchParams(location.search).has('a'); try{ if(a) sessionStorage.setItem('resv_app','1'); return STANDALONE&&(a||sessionStorage.getItem('resv_app')==='1'); }catch(e){ return STANDALONE&&a; } })();
